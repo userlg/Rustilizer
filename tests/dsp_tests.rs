@@ -1,0 +1,48 @@
+use rustilizer::audio::{CavaFilter, DspProcessor};
+use std::f32::consts::PI;
+
+#[test]
+fn test_cava_filter_smoothing() {
+    let mut filter = CavaFilter::new(16, 0.8, 0.5);
+
+    let raw_input = vec![1.0; 16];
+    let smoothed_1 = filter.process(&raw_input, 0.016, 1.0);
+    assert_eq!(smoothed_1.len(), 16);
+    assert!(smoothed_1[0] > 0.0);
+
+    let smoothed_2 = filter.process(&raw_input, 0.016, 1.0);
+    assert!(smoothed_2[0] >= smoothed_1[0]);
+}
+
+#[test]
+fn test_cava_filter_falloff() {
+    let mut filter = CavaFilter::new(8, 0.8, 0.5);
+
+    let high = vec![1.0; 8];
+    let _ = filter.process(&high, 0.016, 1.0);
+    let peak_val = filter.process(&high, 0.016, 1.0)[0];
+
+    let silence = vec![0.0; 8];
+    let fallen = filter.process(&silence, 0.1, 1.0);
+    assert!(fallen[0] < peak_val);
+}
+
+#[test]
+fn test_dsp_processor_sine_wave() {
+    let sample_rate = 44100;
+    let fft_size = 1024;
+    let num_bars = 32;
+    let mut dsp = DspProcessor::new(fft_size, sample_rate, num_bars, 0.8);
+
+    // Generate 100Hz pure sine wave (Bass region)
+    let freq = 100.0;
+    let samples: Vec<f32> = (0..fft_size)
+        .map(|i| (2.0 * PI * freq * i as f32 / sample_rate as f32).sin())
+        .collect();
+
+    let metrics = dsp.process(&samples, 0.016, 1.0);
+
+    assert_eq!(metrics.spectrum.len(), num_bars);
+    assert!(metrics.bass > 0.0, "Bass energy should be detected for 100Hz sine");
+    assert!(metrics.volume > 0.0);
+}

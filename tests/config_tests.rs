@@ -1,0 +1,26 @@
+use rustilizer::config::AppConfig;
+
+#[test]
+fn test_default_config_validity() {
+    let cfg = AppConfig::default();
+    assert_eq!(cfg.visualizer_style, "spectrum_bars");
+    assert_eq!(cfg.theme, "cyberpunk");
+    assert_eq!(cfg.fps_limit, 60);
+    assert!(cfg.smoothing >= 0.0 && cfg.smoothing <= 1.0);
+    assert!(cfg.gain > 0.0);
+}
+
+#[test]
+fn test_config_json_serialization() {
+    let mut cfg = AppConfig::default();
+    cfg.theme = "aurora".to_string();
+    cfg.visualizer_style = "synthwave_grid".to_string();
+    cfg.gain = 2.5;
+
+    let json_str = serde_json::to_string(&cfg).expect("Serialization failed");
+    let deserialized: AppConfig = serde_json::from_str(&json_str).expect("Deserialization failed");
+
+    assert_eq!(deserialized.theme, "aurora");
+    assert_eq!(deserialized.visualizer_style, "synthwave_grid");
+    assert_eq!(deserialized.gain, 2.5);
+}
