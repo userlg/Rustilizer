@@ -27,6 +27,13 @@
 ## Current State (v1.0.0)
 - **Styles**: 14 distinct visualizers (Spectrum Bars LED, Waveform CRT, Circular Tech Dial, Synthwave 3D Outrun, Particle Cosmos, Matrix Cyber Rain, Fire Storm, Hollow Knight Void, City of Tears, Silksong Thread, Oscilloscope Lissajous, Radial Bars, Frequency Rings, Audio Bezier Waves).
 - **Themes**: 12 custom color palettes (Modern Cyan, Cyberpunk Neon, Aurora, Spectre, Synthwave, Fire & Ember, Ocean, Sunset, Pastel, Hollow Knight, Silksong, City of Tears).
-- **Audio Loopback**: Windows WASAPI default loopback & device selector.
-- **Packaging**: Single standalone `.exe` with embedded icon and resources.
+## Active Skills Ecosystem
+- `find-skills`: Discovery and installation of agent skills from Vercel Labs & skills.sh.
+- `rust-performance-expert`: Zero-cost abstractions, lock-free ring buffers, SIMD DSP, and memory layout optimization.
+- `design-engineering-apple-hig`: Micro-interactions, Emil Kowalski design engineering, frosted acrylic glass, and Apple HIG.
+- `audio-dsp-visualizer-pro`: FFT windowing, logarithmic frequency binning, CAVA ballistics, ISO 226 equal-loudness, and dynamic AGC.
+- `creative-canvas-visualizations`: Procedural math, 3D perspective grids, Lissajous curves, and particle physics.
+- `optimizador-prompts-maestro`: C-O-R-E framework for prompt hygiene and precision engineering.
+- `detective-debugging`: Heuristic diagnostic trees for audio streams, frame rate budgets, and Rust borrow checker patterns.
+
 

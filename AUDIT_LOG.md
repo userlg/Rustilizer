@@ -15,4 +15,8 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 - **Licensing & Documentation**:
   - Authored MIT License.
   - Authored comprehensive English `README.md` with Shields.io badges, architecture diagrams, performance benchmarks, and key shortcuts.
+- **Skills Ecosystem & Tooling**:
+  - Installed `find-skills` (Vercel Labs official open agent skill).
+  - Installed curated specialized skill stack: `rust-performance-expert`, `design-engineering-apple-hig`, `audio-dsp-visualizer-pro`, `creative-canvas-visualizations`, `optimizador-prompts-maestro`, and `detective-debugging`.
+
 
