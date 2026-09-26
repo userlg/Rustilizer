@@ -1,0 +1,38 @@
+use egui::Color32;
+
+/// Linearly interpolates between two f32 values.
+pub fn lerp(a: f32, b: f32, t: f32) -> f32 {
+    a + (b - a) * t.clamp(0.0, 1.0)
+}
+
+/// Linearly interpolates between two Color32 values.
+pub fn lerp_color(c1: Color32, c2: Color32, t: f32) -> Color32 {
+    let t = t.clamp(0.0, 1.0);
+    let r = (c1.r() as f32 + (c2.r() as f32 - c1.r() as f32) * t) as u8;
+    let g = (c1.g() as f32 + (c2.g() as f32 - c1.g() as f32) * t) as u8;
+    let b = (c1.b() as f32 + (c2.b() as f32 - c1.b() as f32) * t) as u8;
+    let a = (c1.a() as f32 + (c2.a() as f32 - c1.a() as f32) * t) as u8;
+    Color32::from_rgba_premultiplied(r, g, b, a)
+}
+
+/// Returns a color with modified alpha transparency.
+pub fn with_alpha(color: Color32, alpha: u8) -> Color32 {
+    Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), alpha)
+}
+
+/// Multiplies a color's brightness.
+pub fn multiply_color(color: Color32, factor: f32) -> Color32 {
+    let r = ((color.r() as f32 * factor).clamp(0.0, 255.0)) as u8;
+    let g = ((color.g() as f32 * factor).clamp(0.0, 255.0)) as u8;
+    let b = ((color.b() as f32 * factor).clamp(0.0, 255.0)) as u8;
+    Color32::from_rgba_premultiplied(r, g, b, color.a())
+}
+
+/// Calculates quadratic Bezier curve point at t in [0.0, 1.0].
+pub fn quadratic_bezier(p0: egui::Pos2, p1: egui::Pos2, p2: egui::Pos2, t: f32) -> egui::Pos2 {
+    let t = t.clamp(0.0, 1.0);
+    let one_minus_t = 1.0 - t;
+    let x = one_minus_t * one_minus_t * p0.x + 2.0 * one_minus_t * t * p1.x + t * t * p2.x;
+    let y = one_minus_t * one_minus_t * p0.y + 2.0 * one_minus_t * t * p1.y + t * t * p2.y;
+    egui::pos2(x, y)
+}
