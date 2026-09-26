@@ -11,15 +11,22 @@
 - **Configuration & Persistence**: `serde`, `serde_json`, `directories` (%LOCALAPPDATA%/Rustilizer/config.json)
 - **Windows Integration**: `winres` (Embedded multi-resolution .ico and high-DPI manifest)
 
-## Architecture
+## Architecture & Design System
 - **Layered Clean Architecture**:
   - `audio`: Audio capture, lock-free ring buffer, FFT transform, CAVA smoothing, multi-band metrics.
   - `theme`: Palette management with dynamic gradient interpolation and ambient glow colors.
   - `visualizers`: Extensible plugin system (Strategy Pattern via `Visualizer` trait).
-  - `ui`: Glassmorphic titlebar, floating quick HUD, settings modal, viewport controls.
-  - `config`: Persistent user preferences.
+  - `ui`: Glassmorphic titlebar with Apple macOS traffic lights, floating frosted glass quick HUD, segmented settings modal with sidebar, Emil Kowalski design engineering micro-interactions.
+  - `config`: Persistent user preferences (%LOCALAPPDATA%/Rustilizer/config.json).
+
+## Design System & Polish
+- **Apple Human Interface Guidelines (HIG)**: Translucent glassmorphism, subtle 1px specular lighting borders, refined typography hierarchy, and traffic light window controls.
+- **Emil Kowalski Design Principles**: Direct manipulation, fluid micro-interactions, subtle feedback hover states, high affordance pills, zero visual clutter.
+- **Nano Banana Pro App Icon**: Embedded squircle icon blending a metallic Rust crab with glowing neon audio spectrum rings, synthesized and converted to native Windows `.ico` and multi-scale `.png`.
 
 ## Current State (v1.0.0)
 - **Styles**: 14 distinct visualizers (Spectrum Bars LED, Waveform CRT, Circular Tech Dial, Synthwave 3D Outrun, Particle Cosmos, Matrix Cyber Rain, Fire Storm, Hollow Knight Void, City of Tears, Silksong Thread, Oscilloscope Lissajous, Radial Bars, Frequency Rings, Audio Bezier Waves).
 - **Themes**: 12 custom color palettes (Modern Cyan, Cyberpunk Neon, Aurora, Spectre, Synthwave, Fire & Ember, Ocean, Sunset, Pastel, Hollow Knight, Silksong, City of Tears).
 - **Audio Loopback**: Windows WASAPI default loopback & device selector.
+- **Packaging**: Single standalone `.exe` with embedded icon and resources.
+

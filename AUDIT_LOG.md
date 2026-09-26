@@ -5,6 +5,14 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 ## 2026-09-26 - Project Inception & Migration from EchoPy
 - **Decision**: Transition from Python (EchoPy / PySide6 / PyAudioWPatch) to Rust (`eframe` / `egui` / `cpal` / `rustfft`).
   - *Rationale*: Python introduces ~120MB packaging overhead, GC pauses during heavy particle simulations, and high startup latency. Rust provides sub-50ms instant boot, <30MB RAM usage, deterministic 60-144+ FPS rendering, and zero-allocation DSP.
-- **Icon Generation**: Generated a custom high-tech cybernetic logo blending a metallic crab with glowing neon audio spectrum waves. Converted to native Windows `.ico` and high-res `.png` under `assets/`.
+- **Icon Generation**: Generated custom squircle app icon using Nano Banana Pro AI image synthesis with Apple HIG design principles (translucent glassmorphic layers, golden ratio curvature, specular neon reflections, and metallic crab crest). Converted into native multi-resolution Windows `.ico` and 1024x1024 `.png` under `assets/`.
 - **Architecture**: Implemented Layered Clean Architecture and Strategy Pattern for visualizers via `Visualizer` trait.
 - **Audio Capture**: Implemented CPAL WASAPI Loopback capture with ring buffer, Hann windowing, and CAVA exponential smoothing.
+- **Design Overhaul (Apple HIG & Emil Kowalski Principles)**:
+  - Upgraded Titlebar with authentic macOS-style traffic lights (Close, Minimize, Maximize) with hover states, live FPS pill badge, and subtle 1px specular border highlights.
+  - Implemented frosted acrylic glass HUD (`QuickMenu`) with segmented pill style selector, color swatch indicators, and responsive micro-interactions.
+  - Re-architected `SettingsDialog` with sidebar navigation (Display, Audio & DSP, Colors & Theme, Behavior, About), subtle toggle switches, spring-like layout hierarchy, and non-intrusive sliders.
+- **Licensing & Documentation**:
+  - Authored MIT License.
+  - Authored comprehensive English `README.md` with Shields.io badges, architecture diagrams, performance benchmarks, and key shortcuts.
+
