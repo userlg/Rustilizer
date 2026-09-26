@@ -82,10 +82,12 @@ Rustilizer features an extensible plugin architecture implementing 14 handcrafte
 ## 💎 Design System & User Interface
 
 Inspired by **Apple Human Interface Guidelines** and modern design engineering:
+- **Clean Immersion by Default**: Launches directly in a distraction-free visualizer canvas with all floating HUD menus hidden until summoned.
 - **Frosted Acrylic Glassmorphism**: Translucent floating panels with subtle 1px specular border highlights and balanced padding.
 - **macOS Traffic Light Window Controls**: Smooth interactive close, minimize, and maximize buttons with hover states.
-- **Floating Quick Controls HUD**: Toggle with `Ctrl+H` to quickly tweak styles, palettes, gain sensitivity, and smoothing buffers.
+- **Floating Quick Controls HUD**: Summon or dismiss instantly with `Ctrl + H` to tweak styles, palettes, gain sensitivity, and smoothing buffers.
 - **Preferences Modal**: Access via `Ctrl+,` to switch between audio output loopback devices, microphones, FFT resolutions (512 – 4096), and target framerates.
+- **Instant Exit**: Exit the application at any time with `Ctrl + X` or the traffic light close button.
 - **Persistent Preferences**: State is automatically persisted to `%LOCALAPPDATA%\Rustilizer\config.json`.
 
 ---
@@ -94,12 +96,13 @@ Inspired by **Apple Human Interface Guidelines** and modern design engineering:
 
 | Shortcut | Description |
 | :--- | :--- |
+| `Ctrl + X` | **Exit / Close Application Immediately** |
+| `Ctrl + H` | **Toggle Floating Quick Controls HUD (Open / Dismiss)** |
 | `F11` | Toggle Immersive Fullscreen |
-| `Ctrl + H` | Toggle Floating Quick Controls HUD |
 | `Ctrl + V` | Cycle to Next Visualizer Style |
 | `Ctrl + T` | Cycle to Next Color Theme |
 | `Ctrl + ,` | Open Audio & DSP Preferences Modal |
-| `ESC` | Close Open Dialogs / Exit Fullscreen |
+| `ESC` | Dismiss Open Menus / Exit Fullscreen |
 | **Left Click & Drag** | Move frameless window freely across monitors |
 
 ---

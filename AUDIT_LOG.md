@@ -18,5 +18,11 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 - **Skills Ecosystem & Tooling**:
   - Installed `find-skills` (Vercel Labs official open agent skill).
   - Installed curated specialized skill stack: `rust-performance-expert`, `design-engineering-apple-hig`, `audio-dsp-visualizer-pro`, `creative-canvas-visualizations`, `optimizador-prompts-maestro`, and `detective-debugging`.
+- **Keyboard Shortcuts & Window UX Enhancements**:
+  - Implemented `Ctrl + X` shortcut to instantly close/exit the application gracefully.
+  - Configured HUD quick controls to be hidden (`show_controls: false`) by default on launch for a clean, immersive visualizer experience.
+  - Integrated bidirectional toggle on `Ctrl + H` to summon and dismiss the Quick Controls HUD cleanly.
+  - Enhanced ESC key to dismiss open HUDs and modals before exiting fullscreen.
+
 
 

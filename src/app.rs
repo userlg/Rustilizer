@@ -45,7 +45,7 @@ impl RustilizerApp {
             dsp,
             visualizers,
             themes,
-            show_controls: true,
+            show_controls: false, // Default: Menu deactivated until toggled with Ctrl+H
             show_settings: false,
             last_frame_instant: Instant::now(),
             fps: 60.0,
@@ -57,13 +57,18 @@ impl RustilizerApp {
     fn handle_shortcuts(&mut self, ctx: &Context) {
         let input = ctx.input(|i| i.clone());
 
+        // Ctrl+X: Exit / Close application immediately
+        if input.modifiers.matches_exact(Modifiers::CTRL) && input.key_pressed(Key::X) {
+            ctx.send_viewport_cmd(ViewportCommand::Close);
+        }
+
         // F11: Fullscreen
         if input.key_pressed(Key::F11) {
             self.config.is_fullscreen = !self.config.is_fullscreen;
             ctx.send_viewport_cmd(ViewportCommand::Fullscreen(self.config.is_fullscreen));
         }
 
-        // Ctrl+H: Toggle Controls
+        // Ctrl+H: Toggle Controls HUD (Open if closed, close if open)
         if input.modifiers.matches_exact(Modifiers::CTRL) && input.key_pressed(Key::H) {
             self.show_controls = !self.show_controls;
         }
@@ -80,15 +85,17 @@ impl RustilizerApp {
             self.config.theme = self.themes.current_id().to_string();
         }
 
-        // Ctrl+,: Settings
+        // Ctrl+,: Settings Preferences Modal
         if input.modifiers.matches_exact(Modifiers::CTRL) && input.key_pressed(Key::Comma) {
             self.show_settings = !self.show_settings;
         }
 
-        // ESC: Close settings or Exit Fullscreen
+        // ESC: Close open dialogs / HUD or Exit Fullscreen
         if input.key_pressed(Key::Escape) {
             if self.show_settings {
                 self.show_settings = false;
+            } else if self.show_controls {
+                self.show_controls = false;
             } else if self.config.is_fullscreen {
                 self.config.is_fullscreen = false;
                 ctx.send_viewport_cmd(ViewportCommand::Fullscreen(false));

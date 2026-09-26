@@ -129,11 +129,11 @@ impl TitleBar {
                     // Settings Button Pill
                     let settings_btn = ui.button(
                         RichText::new("⚙ Preferences")
-                            .color(Color32::from_rgb(230, 230, 235))
+                            .color(if *on_open_settings { theme.secondary } else { Color32::from_rgb(230, 230, 235) })
                             .size(11.5),
-                    );
+                    ).on_hover_text("Open Settings & Audio Device Selection (Ctrl+,)");
                     if settings_btn.clicked() {
-                        *on_open_settings = true;
+                        *on_open_settings = !*on_open_settings;
                     }
 
                     ui.add_space(6.0);
@@ -143,7 +143,7 @@ impl TitleBar {
                         RichText::new("🎛 Controls")
                             .color(if *on_toggle_controls { theme.secondary } else { Color32::from_rgb(230, 230, 235) })
                             .size(11.5),
-                    );
+                    ).on_hover_text("Toggle Quick Controls HUD (Ctrl+H)");
                     if controls_btn.clicked() {
                         *on_toggle_controls = !*on_toggle_controls;
                     }
