@@ -1,0 +1,122 @@
+# Rustilizer: plan de mejora
+
+Fecha: 2026-11-01. Revisión propia más consulta independiente a ChatGPT (Codex CLI 0.166). Todavía no se ha cambiado código.
+
+## Punto de partida
+
+- **Tests:** los 9 pasan, pero solo cubren lo básico. Un tono de 100 Hz se da por bueno con `bass > 0.0`.
+- **Calidad:** 28 avisos de Clippy y 115 diferencias de `cargo fmt`.
+- **Git:** 17 archivos sin confirmar con trabajo de silencio y atajos, sin remoto y sin CI.
+- **Arquitectura:** se mantiene. Las capas `audio / theme / visualizers / ui / config` y el patrón Strategy con `Visualizer` y `VisualizerFactory` bastan para todo lo de este plan.
+
+## Fallos confirmados
+
+Medidos con un programa de prueba externo que usa la librería, sin tocar el repo.
+
+| Fallo | Dónde | Resultado medido |
+| :--- | :--- | :--- |
+| El DSP usa la frecuencia de la configuración, no la del dispositivo | `app.rs:34`, `app.rs:199`; `set_sample_rate` no tiene llamadas | Un tono de 1 kHz cae en la barra de 425-470 Hz si se elige 22050 en un dispositivo de 48 kHz |
+| Las bandas no son las documentadas | `dsp.rs:138-139`, `metrics.rs:9-13` | El bajo termina en 73 Hz (documentado: 250) y los medios en 1861 Hz (documentado: 4000) |
+| `smoothing` funciona al revés | `filter.rs:78` | Llegar al 90 % tarda 22 frames con 0.1 y 1 frame con 0.9 |
+| El AGC depende de los FPS | `filter.rs:55-57` | Mismo audio tras 1 s: 0.290 a 30 FPS, 0.514 a 144 FPS |
+| La caída es más rápida a más FPS | `filter.rs:81`, `dt.max(0.016)` | Tras 1 s de silencio queda 0.200 a 60 FPS y 0.000 a 144 FPS |
+| Detector de beats sin flanco ni pausa | `dsp.rs:167-168` | 23 "beats" en un tono constante, seguidos desde el frame 0 |
+| El componente DC cuenta como sonido | `dsp.rs:117`, la barra 0 empieza en el bin 0 | Una entrada solo con DC da `has_sound = true` |
+| Barras graves duplicadas | `dsp.rs:117-118` | 7 pares de barras vecinas usan los mismos bins (FFT 2048 a 48 kHz) |
+| Un campo nuevo en la configuración borra todas las preferencias | `config.rs:5`, sin `serde(default)` | Un JSON parcial no carga y se vuelve a los valores por defecto |
+
+Confirmados leyendo el código:
+
+- **Ajustes sin efecto:** `fps_limit`, `background_opacity` y `background_image_path` nunca se leen fuera de la configuración y el diálogo.
+- **Pantalla completa:** `is_fullscreen` se guarda, pero no se aplica al arrancar. La app abre en ventana sin barra de título hasta pulsar F11.
+- **Cambio de dispositivo:** si falla, se pierde la captura que funcionaba (`capture.rs:56`). Elegir el dispositivo con `contains` puede coger otro de nombre parecido (`capture.rs:72`, `capture.rs:83`).
+- **Dispositivos por frame:** `list_devices()` consulta WASAPI en cada frame con Preferencias abierto (`settings_dialog.rs:48`).
+- **Doble arranque:** con dispositivo guardado, la captura se inicia dos veces (`capture.rs:29`, `app.rs:29`).
+- **Hilo de audio:** usa un mutex, `rotate_left` y, en I16/U16, un `Vec` por callback. La UI clona 4096 muestras por frame.
+- **Efectos en bucle:** `frequency_rings.rs:49` crea anillos en cada frame con `bass > 0.4`. `circular.rs:55` hereda el fallo de beats.
+- **Física por frame:** `particles.rs:63` y `particles.rs:97` amortiguan por frame, no por tiempo.
+- **Botón verde:** siempre maximiza y nunca restaura (`titlebar.rs:82`).
+- **Osciloscopio:** no es un Lissajous real. Compara dos mitades de la misma señal mono (`oscilloscope.rs:75-76`).
+
+**Falta confirmar con audio real:** el buffer no se vacía al dejar de recibir audio (`capture.rs:191`). Microsoft documenta que el loopback de WASAPI no entrega paquetes en silencio. Si se confirma, al pausar la música `has_sound()` sigue en `true` y la imagen sigue reaccionando a las últimas 4096 muestras. Eso anularía el trabajo de silencio que está sin confirmar, así que es la primera prioridad de audio.
+
+## Opinión de ChatGPT
+
+Coincidimos en la mayoría de fallos y en lo principal: no reescribir, no cambiar de framework y no añadir plugins dinámicos. Aportó el fallo del botón verde, `peak_hold` sin uso, la conversión I16 y la prueba de render sin ventana.
+
+Descarté estas afirmaciones suyas tras comprobarlas:
+
+| Afirmación | Por qué no entra |
+| :--- | :--- |
+| El loopback no funciona con `build_input_stream` | cpal 0.15.3 activa `AUDCLNT_STREAMFLAGS_LOOPBACK` en dispositivos de salida (`host/wasapi/device.rs:570-571`) |
+| `fft_size = 0` provoca un panic | Probé 0, 1 y 3: sin panic y sin NaN. Validar sigue siendo necesario porque el resultado no tiene sentido |
+| La lluvia debe seguir durante el silencio | 12 de 14 visualizadores usan `has_sound()`. Quedarse quietos en silencio es una decisión del proyecto, no un fallo |
+| No hay SIMD | `rustfft` lo trae activado por defecto con detección en ejecución (de memoria, confirmarlo en la fase 5) |
+| Priorizar el mutex envenenado | Con `panic = "abort"` en release no puede ocurrir |
+
+## Tareas
+
+Tamaño: S (menos de 1 h), M (unas horas). Cada fase queda en su propio commit.
+
+### Fase 0: base segura
+
+- [x] **0.1** Confirmar los 17 archivos pendientes como punto de partida. S
+- [x] **0.2** Quitar `Cargo.lock` de `.gitignore` y versionarlo, porque es una aplicación. S
+- [x] **0.3** Pasar `cargo fmt` en un commit aparte y dejar Clippy sin avisos. Verificar con `cargo clippy --all-targets -- -D warnings`. S
+- [x] **0.4** Añadir un test de render de los 14 visualizadores con `egui::Context::run`, sin ventana. Incluir `spectrum_bars`, que hoy hace panic con un espectro vacío (no se da en uso normal). S
+
+### Fase 1: captura fiable
+
+- [ ] **1.1** Reproducir el buffer obsoleto al pausar. Si se confirma, contar las muestras recibidas y devolver silencio tras unos 100 ms sin paquetes. Verificar reproduciendo y pausando música. M
+- [ ] **1.2** Pasar la frecuencia real del dispositivo al DSP y reconstruirlo al cambiar de dispositivo. Eliminar el selector de frecuencia y `config.sample_rate`. Test: el tono cae en su barra a 44.1 y 48 kHz. M
+- [ ] **1.3** Hacer que `start_capture` devuelva `Result`, conserve el stream anterior hasta tener el nuevo, compare nombres exactos y no arranque dos veces. Mostrar el error en Preferencias, porque `eprintln!` no se ve en release. M
+- [ ] **1.4** Detectar la pérdida del dispositivo desde `err_fn` y volver al dispositivo por defecto. Verificar desconectando unos auriculares. M
+- [ ] **1.5** Aligerar el callback: buffer circular, conversión sin `Vec` usando `cpal::Sample`, y lectura sobre un buffer reutilizable. Sin dependencias nuevas salvo que una medición lo justifique. Extraer funciones puras para probar la mezcla a mono y los valores extremos. M
+
+### Fase 2: DSP correcto
+
+Depende de 1.2. Todas las tareas añaden tests con tonos y tiempos fijos.
+
+- [ ] **2.1** Calcular las bandas en Hz según la frecuencia real y precalcular los rangos de bins. Excluir el DC e interpolar las barras graves que hoy se duplican. M
+- [ ] **2.2** Hacer que más `smoothing` signifique más suavizado, y que afecte a la caída. Reajustar el valor por defecto a ojo, porque cambia el aspecto. S
+- [ ] **2.3** Basar el AGC, el ataque y la caída en `dt`. Test: mismo resultado a 30, 60 y 144 FPS, con tolerancia. M
+- [ ] **2.4** Detectar beats por flanco, con pausa mínima por tiempo e historial medido en segundos. Tests: un tono constante da 0 beats y un kick da 1. M
+- [ ] **2.5** Eliminar lo que nadie usa: `peak_hold`, `current_gain` y `CavaFilter::resize`. Corregir el comentario de "RMS" en `volume`, que no es RMS. S
+
+### Fase 3: visualizadores
+
+Depende de 2.3 y 2.4.
+
+- [ ] **3.1** Pasar la amortiguación de `particles` a tiempo: `drag.powf(dt * 60.0)`. S
+- [ ] **3.2** Limitar la creación de anillos y ondas por tiempo en `frequency_rings` y `circular`. S
+- [ ] **3.3** Dar al osciloscopio L/R reales mediante `AudioMetrics.left/right` y la captura, para que sea un Lissajous de verdad. M
+
+### Fase 4: configuración y ventana
+
+- [ ] **4.1** Añadir `#[serde(default)]` y `AppConfig::validate()` (FFT en lista permitida, rangos en gain y smoothing), con ruta inyectable para tests. Escritura atómica con archivo temporal y renombrado. M
+- [ ] **4.2** Aplicar `fps_limit` con `request_repaint_after`. Eliminar `background_opacity` y `background_image_path`, que no tienen función. S
+- [ ] **4.3** Aplicar `is_fullscreen` al arrancar y hacer que el botón verde alterne. Comprobar que la ventana sin marco se puede redimensionar y, si no, añadir `BeginResize`. S
+- [ ] **4.4** Listar dispositivos al abrir Preferencias, no en cada frame. No repintar con la ventana minimizada. S
+- [ ] **4.5** Separar los atajos en una función pura de entrada a acciones, con tests. Probar en la app si Ctrl+V funciona con el portapapeles vacío (sin comprobar). S
+
+### Fase 5: documentación fiel
+
+- [ ] **5.1** Medir arranque, RAM y tiempo de DSP con un método repetible, y publicar solo esas cifras. S
+- [ ] **5.2** Corregir el README y `PROJECT_CONTEXT.md`:
+  - Ruta real de la configuración: `%APPDATA%\Rustilizer\Rustilizer\config\config.json`.
+  - Quitar lo falso: "lock-free", "zero-allocation", "Zero Latency", WGPU, manifiesto high-DPI, barra lateral en Preferencias y persistencia de fósforo.
+  - Quitar la insignia "build passing", que no apunta a nada, y las de rendimiento sin medir.
+  - Corregir la URL de clonado y unificar la versión de Rust (dice 1.80 y 1.88).
+  S
+- [ ] **5.3** Registrar las decisiones en `AUDIT_LOG.md`. S
+- [ ] **5.4** Cuando exista un remoto, añadir CI en Windows con fmt, clippy y test. S
+
+## Decisiones tomadas
+
+- **Silencio:** los visualizadores se quedan quietos, como ya hace el trabajo pendiente.
+- **Frecuencia de muestreo:** se elimina el selector. La real es la del dispositivo.
+- **Sin cambios en** `egui`, `cpal`, las capas o el trait `Visualizer`. Sin shaders ni optimización de dibujado sin medir antes.
+
+## Otra copia del proyecto
+
+Existe otra copia en `C:\Users\Kike\Desktop\Rustilizer`, y es la que tiene indexada `codebase-memory-mcp`. No la revisé. Este plan se aplica solo a `D:\Projects\RUST\Rustilizer`.
