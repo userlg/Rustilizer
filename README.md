@@ -43,13 +43,13 @@ The bars are relative to the loudest recent audio, because of the automatic gain
 
 Each visualizer implements the `Visualizer` trait, so a new one needs no other changes:
 
-1. **Spectrum Bars (LED Pro)** — Segmented LED columns with glassmorphic backplate, gravity-falloff peak caps, and rising convection embers.
+1. **Spectrum Bars (LED Pro)** — Segmented LED columns with the bass in the center and treble toward both edges, gravity-falloff peak caps, and rising embers.
 2. **Waveform (CRT Laser)** — Dual-pass laser oscilloscope beam with multi-layer neon aura, horizontal CRT scanline sweep, and reactive electron sparks.
 3. **Circular Spectrum (Cyber Dial)** — Radial frequency analyzer with rotating calibration ticks, central reactor orb, and explosive bass shockwaves.
 4. **Synthwave Outrun 3D** — 3D perspective scrolling neon wireframe grid, audio-reactive mountain skyline, and retro sun with horizontal slit cuts.
 5. **Particle Cosmos** — Physics-based gravitational singularity with trailing embers and audio-driven repulsion shockwaves on bass kicks.
 6. **Matrix Cyber Rain** — Cyberpunk digital glyph streams with frequency-accelerated drop velocity and corner HUD reticles.
-7. **Fire Storm** — Thermal flame columns with turbulent upward draft particles and floating ember sparks.
+7. **Fire Storm** — Thermal flame columns, strongest bass in the center, with turbulent upward draft particles and floating ember sparks.
 8. **Hollow Knight (Abyss Void)** — Swaying Void tendrils, rotating runic abyss circle, sloshing SOUL vessel, and floating dream essence spores.
 9. **City of Tears (Rain & Spires)** — Gothic cathedral silhouette, audio-reactive falling rain, floor ripples, and central memorial fountain streams.
 10. **Silksong (Thread & Needle)** — Hornet's needle pendulum swaying with bass energy, horizontal vibrating silk resonance strings, and golden spores.

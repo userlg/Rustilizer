@@ -25,6 +25,13 @@ pub fn background_alpha(transparency_percent: u32) -> u8 {
     (255 * (100 - transparency_percent.min(100)) / 100) as u8
 }
 
+/// Which item a position across the screen shows, so that the first items sit at the
+/// center and the last ones at both edges. Used to keep the bass in the middle.
+pub fn mirrored_index(position: usize, positions: usize, items: usize) -> usize {
+    let distance_from_center = ((2 * position + 1) as f32 / positions as f32 - 1.0).abs();
+    ((distance_from_center * items as f32) as usize).min(items.saturating_sub(1))
+}
+
 /// Multiplies a color's brightness.
 pub fn multiply_color(color: Color32, factor: f32) -> Color32 {
     let r = ((color.r() as f32 * factor).clamp(0.0, 255.0)) as u8;

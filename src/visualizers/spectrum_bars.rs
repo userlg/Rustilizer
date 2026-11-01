@@ -1,7 +1,7 @@
 use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{chance_for_frame, lerp, with_alpha};
+use crate::utils::{chance_for_frame, lerp, mirrored_index, with_alpha};
 use egui::{Painter, Pos2, Rect, Stroke, Ui, Vec2};
 use rand::Rng;
 
@@ -45,7 +45,7 @@ impl Visualizer for SpectrumBarsVisualizer {
     }
 
     fn description(&self) -> &'static str {
-        "Segmented LED frequency columns with gravity-decay peak caps and floating embers."
+        "Segmented LED frequency columns, bass in the center, with peak caps and floating embers."
     }
 
     fn reset(&mut self) {
@@ -78,9 +78,10 @@ impl Visualizer for SpectrumBarsVisualizer {
         // Spawn embers on energetic bars
         let mut rng = rand::thread_rng();
         if audio.volume > 0.1 && self.embers.len() < 120 {
-            for (i, &val) in audio.spectrum.iter().enumerate() {
+            for column in 0..num_bars {
+                let val = audio.spectrum[mirrored_index(column, num_bars, num_bars)];
                 if val > 0.5 && rng.gen_bool(chance_for_frame(0.12, dt)) {
-                    let bar_norm = i as f32 / num_bars as f32;
+                    let bar_norm = column as f32 / num_bars as f32;
                     self.embers.push(Ember {
                         pos: Pos2::new(bar_norm, 1.0 - val),
                         vel: Vec2::new(rng.gen_range(-0.04..0.04), rng.gen_range(-0.35..-0.1)),
@@ -136,8 +137,9 @@ impl Visualizer for SpectrumBarsVisualizer {
         }
 
         // Render LED bars
-        for i in 0..num_bars {
-            let x = start_x + i as f32 * (bar_width + bar_spacing);
+        for column in 0..num_bars {
+            let i = mirrored_index(column, num_bars, num_bars);
+            let x = start_x + column as f32 * (bar_width + bar_spacing);
             let bar_val = audio.spectrum[i];
             let active_segments = ((bar_val * segments as f32).round() as usize).min(segments);
             let seg_height = (max_bar_h / segments as f32) - seg_gap;

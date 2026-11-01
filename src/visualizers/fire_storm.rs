@@ -1,7 +1,7 @@
 use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{chance_for_frame, lerp, with_alpha};
+use crate::utils::{chance_for_frame, lerp, mirrored_index, with_alpha};
 use egui::{Painter, Pos2, Rect, Ui, Vec2};
 use rand::Rng;
 
@@ -55,9 +55,10 @@ impl Visualizer for FireStormVisualizer {
         // Spawn flame particles across spectrum bars
         let num_bars = audio.spectrum.len();
         if audio.has_sound() && num_bars > 0 && self.particles.len() < 220 {
-            for (i, &val) in audio.spectrum.iter().enumerate() {
+            for column in 0..num_bars {
+                let val = audio.spectrum[mirrored_index(column, num_bars, num_bars)];
                 if val > 0.1 && rng.gen_bool(chance_for_frame(0.25, dt)) {
-                    let norm_x = i as f32 / num_bars as f32;
+                    let norm_x = (column as f32 + 0.5) / num_bars as f32;
                     let intensity = val * (0.8 + audio.bass * 0.5);
 
                     self.particles.push(FlameParticle {

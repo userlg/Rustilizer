@@ -2,7 +2,7 @@ use egui::viewport::ResizeDirection;
 use egui::{pos2, Rect};
 use rustilizer::app::next_repaint_delay;
 use rustilizer::ui::window_resize::resize_direction_at;
-use rustilizer::utils::background_alpha;
+use rustilizer::utils::{background_alpha, mirrored_index};
 use std::time::Duration;
 
 fn window() -> Rect {
@@ -42,6 +42,24 @@ fn test_background_alpha_follows_the_transparency_percentage() {
     assert_eq!(background_alpha(50), 127);
     assert_eq!(background_alpha(100), 0);
     assert_eq!(background_alpha(250), 0);
+}
+
+#[test]
+fn test_mirrored_index_puts_first_items_at_the_center_and_is_symmetric() {
+    let positions = 64;
+    let bars = 64;
+
+    assert_eq!(mirrored_index(31, positions, bars), 1);
+    assert_eq!(mirrored_index(32, positions, bars), 1);
+    assert_eq!(mirrored_index(0, positions, bars), 63);
+    assert_eq!(mirrored_index(63, positions, bars), 63);
+    for position in 0..positions {
+        assert_eq!(
+            mirrored_index(position, positions, bars),
+            mirrored_index(positions - 1 - position, positions, bars)
+        );
+    }
+    assert_eq!(mirrored_index(0, 12, 0), 0);
 }
 
 #[test]

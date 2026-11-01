@@ -4,7 +4,8 @@ const MAX_ATTACK_TAU_SECS: f32 = 0.2;
 const SMOOTHING_FALL_SLOWDOWN: f32 = 2.0;
 const AGC_ATTACK_TAU_SECS: f32 = 0.046;
 const AGC_RELEASE_TAU_SECS: f32 = 3.3;
-const AGC_MIN_LEVEL: f32 = 0.0005;
+/// Keeps the AGC from turning faint hiss, which the spectral tilt boosts, into tall bars.
+const AGC_MIN_LEVEL: f32 = 0.002;
 
 /// Fraction of the way a value moves toward its target in `dt`, with time constant
 /// `tau`. It makes the response the same at any frame rate.

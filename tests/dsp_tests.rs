@@ -241,6 +241,60 @@ fn test_quiet_signal_is_sound_but_noise_below_the_gate_is_not() {
 }
 
 #[test]
+fn test_faint_hiss_does_not_become_tall_bars() {
+    let mut dsp = DspProcessor::new(2048, 48000, 64, 0.25);
+    // A fixed pseudo-random sequence with an RMS near -70 dBFS.
+    let mut state = 1u32;
+    let hiss: Vec<f32> = (0..2048)
+        .map(|_| {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            ((state >> 16) as f32 / 32768.0 - 1.0) * 0.0005
+        })
+        .collect();
+
+    let mut tallest = 0.0f32;
+    for _ in 0..60 {
+        let spectrum = &dsp.process(&hiss, FRAME_DT, 1.5).spectrum;
+        tallest = spectrum.iter().fold(tallest, |max, &bar| max.max(bar));
+    }
+
+    assert!(tallest < 0.25, "tallest bar {tallest}");
+}
+
+#[test]
+fn test_pink_noise_moves_every_band() {
+    // Pink noise loses 3 dB per octave, the usual approximation of the long-term spectrum
+    // of music. Filtered white noise, using Paul Kellet's three-pole approximation.
+    let mut state = 1u32;
+    let (mut b0, mut b1, mut b2) = (0.0f32, 0.0f32, 0.0f32);
+    let pink: Vec<f32> = (0..96000)
+        .map(|_| {
+            state = state.wrapping_mul(1664525).wrapping_add(1013904223);
+            let white = (state >> 16) as f32 / 32768.0 - 1.0;
+            b0 = 0.99765 * b0 + white * 0.0990460;
+            b1 = 0.96300 * b1 + white * 0.2965164;
+            b2 = 0.57000 * b2 + white * 1.0526913;
+            (b0 + b1 + b2 + white * 0.1848) * 0.02
+        })
+        .collect();
+
+    let mut dsp = DspProcessor::new(2048, 48000, 64, 0.25);
+    let (mut bass, mut mid, mut treble) = (0.0, 0.0, 0.0);
+    let blocks = pink.windows(2048).step_by(800);
+    let count = blocks.clone().count() as f32;
+    for block in blocks {
+        let metrics = dsp.process(block, FRAME_DT, 1.5);
+        bass += metrics.bass / count;
+        mid += metrics.mid / count;
+        treble += metrics.treble / count;
+    }
+
+    assert!(bass > 0.3, "bass {bass}");
+    assert!(mid > 0.3, "mid {mid}");
+    assert!(treble > 0.3, "treble {treble}");
+}
+
+#[test]
 fn test_constant_tone_fires_at_most_one_beat() {
     let mut dsp = DspProcessor::new(2048, 48000, 64, 0.25);
     let samples = tone(60.0, 0.8, 48000, 2048);

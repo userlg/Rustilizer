@@ -37,3 +37,10 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 - **Setting Renamed**: `smoothing` became `bar_smoothing`, because the old values meant the opposite and must not be read with the new meaning.
 - **Measurement Correction**: An earlier CPU figure labelled as silence was probably taken with audio playing. The idle figures now come from builds without capture.
 - **Icon**: Replaced the bars and curve with a musical staff and a beamed note, as the owner asked. Codex has no image tool with this account, so ChatGPT proposed three SVG drawings, and its recommended one was refined by hand for legibility at small sizes. The source is `assets/icon.svg`.
+
+## 2026-11-01 - Balanced Animation
+- **Problem**: The owner's recording showed animation mostly on the left. Replaying its audio through the DSP confirmed it: the right third of the bars passed 0.15 only 2 % of the time, and Spectrum Bars and Fire Storm had centroids of -0.42 and -0.45.
+- **Spectral Tilt**: Bars now range from 30 Hz to 16 kHz with a 3 dB/octave boost. ChatGPT proposed a 3x linear boost, but simulating it left the treble active only 11 % of the time. 4.5 dB/octave and above made the treble dominate.
+- **Mirror**: Spectrum Bars and Fire Storm place the bass in the center. Per-bar normalization was rejected because it invents movement in bands with little content.
+- **AGC Floor**: Raised to 0.002, because the boost would otherwise turn faint hiss into tall bars.
+- **Result on the same recording**: Every visualizer's centroid is within 0.08 of the center. Hollow Knight, Synthwave and Matrix Rain needed no mirror.

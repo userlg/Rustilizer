@@ -3,8 +3,12 @@ use crate::audio::metrics::AudioMetrics;
 use rustfft::{num_complex::Complex, Fft, FftPlanner};
 use std::sync::Arc;
 
-const MIN_BAR_HZ: f32 = 20.0;
-const MAX_BAR_HZ: f32 = 20000.0;
+/// Below this, a 2048-point FFT at 48 kHz cannot tell frequencies apart.
+const MIN_BAR_HZ: f32 = 30.0;
+const MAX_BAR_HZ: f32 = 16000.0;
+/// Music loses energy as frequency rises. This slope gave the most even bars on recorded
+/// music: 4.5 and above made the treble dominate, and a 3x linear boost barely helped.
+const SPECTRAL_TILT_DB_PER_OCTAVE: f32 = 3.0;
 const BASS_MAX_HZ: f32 = 250.0;
 const MID_MAX_HZ: f32 = 4000.0;
 /// About -80 dBFS. Anything quieter is treated as silence, so the AGC does not amplify noise.
@@ -35,6 +39,7 @@ pub struct DspProcessor {
     scratch_buffer: Vec<Complex<f32>>,
     magnitudes: Vec<f32>,
     bar_sources: Vec<BarSource>,
+    bar_tilts: Vec<f32>,
     bass_end_bar: usize,
     mid_end_bar: usize,
     cava_filter: CavaFilter,
@@ -67,6 +72,7 @@ impl DspProcessor {
             scratch_buffer: vec![Complex::new(0.0, 0.0); scratch_len],
             magnitudes: vec![0.0; fft_size / 2],
             bar_sources: Vec::with_capacity(num_bars),
+            bar_tilts: Vec::with_capacity(num_bars),
             bass_end_bar: 0,
             mid_end_bar: 0,
             cava_filter: CavaFilter::new(num_bars, smoothing, BAR_FALLOFF_RATE),
@@ -108,6 +114,7 @@ impl DspProcessor {
         let last_bin = (self.fft_size / 2).saturating_sub(1);
 
         self.bar_sources.clear();
+        self.bar_tilts.clear();
         self.bass_end_bar = 0;
         self.mid_end_bar = 0;
 
@@ -127,6 +134,10 @@ impl DspProcessor {
                 BarSource::Bins { first, end }
             };
             self.bar_sources.push(source);
+
+            let octaves_above_first = ((low_hz * high_hz).sqrt() / MIN_BAR_HZ).log2();
+            let tilt_db = SPECTRAL_TILT_DB_PER_OCTAVE * octaves_above_first;
+            self.bar_tilts.push(10f32.powf(tilt_db / 20.0));
 
             if high_hz <= BASS_MAX_HZ {
                 self.bass_end_bar = bar + 1;
@@ -217,9 +228,7 @@ impl DspProcessor {
                 }
             };
 
-            // High frequency tilt compensation (pink noise curve boost)
-            let tilt = 1.0 + (bar as f32 / self.num_bars as f32) * 1.5;
-            *raw_bar = level * tilt;
+            *raw_bar = level * self.bar_tilts[bar];
         }
     }
 

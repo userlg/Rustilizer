@@ -6,7 +6,7 @@ pub struct AudioMetrics {
     pub spectrum: Vec<f32>,
     /// Un-smoothed bar magnitudes. Relative values for display, not calibrated levels.
     pub raw_spectrum: Vec<f32>,
-    /// Strongest bar in the bass band (20 Hz - 250 Hz) [0.0, 1.0]
+    /// Strongest bar in the bass band (30 Hz - 250 Hz) [0.0, 1.0]
     pub bass: f32,
     /// Average bar in the midrange band (250 Hz - 4000 Hz) [0.0, 1.0]
     pub mid: f32,
