@@ -109,7 +109,11 @@ impl Visualizer for SpectrumBarsVisualizer {
         theme: &ColorTheme,
         audio: &AudioMetrics,
     ) {
-        let num_bars = audio.spectrum.len().max(1);
+        let num_bars = audio.spectrum.len();
+        if num_bars == 0 {
+            return;
+        }
+
         let total_width = rect.width() * 0.92;
         let start_x = rect.left() + rect.width() * 0.04;
         let bottom_y = rect.bottom() - rect.height() * 0.12;

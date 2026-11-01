@@ -1,5 +1,6 @@
 use rustilizer::audio::AudioMetrics;
-use rustilizer::visualizers::VisualizerFactory;
+use rustilizer::theme::ThemeManager;
+use rustilizer::visualizers::{Visualizer, VisualizerFactory};
 
 #[test]
 fn test_visualizer_factory_instantiation() {
@@ -31,5 +32,82 @@ fn test_visualizer_physics_updates() {
     // Run update steps without panic
     for _ in 0..10 {
         factory.current_mut().update(0.016, &dummy_metrics);
+    }
+}
+
+fn active_metrics() -> AudioMetrics {
+    AudioMetrics {
+        waveform: (0..512).map(|i| (i as f32 * 0.1).sin() * 0.5).collect(),
+        spectrum: vec![0.8; 64],
+        raw_spectrum: vec![0.5; 64],
+        bass: 0.9,
+        mid: 0.6,
+        treble: 0.5,
+        volume: 0.7,
+        peak: 1.0,
+        is_beat: true,
+        ..Default::default()
+    }
+}
+
+/// Runs update and render inside a headless egui frame, with no window or GPU.
+fn render_shape_count(visualizer: &mut dyn Visualizer, audio: &AudioMetrics) -> usize {
+    let theme = ThemeManager::new("cyberpunk").current().clone();
+    let input = egui::RawInput {
+        screen_rect: Some(egui::Rect::from_min_size(
+            egui::Pos2::ZERO,
+            egui::vec2(1280.0, 720.0),
+        )),
+        ..Default::default()
+    };
+
+    let output = egui::Context::default().run(input, |ctx| {
+        egui::CentralPanel::default().show(ctx, |ui| {
+            let rect = ui.available_rect_before_wrap();
+            let painter = ui.painter_at(rect);
+            for _ in 0..5 {
+                visualizer.update(0.016, audio);
+                visualizer.render(ui, &painter, rect, &theme, audio);
+            }
+        });
+    });
+
+    output.shapes.len()
+}
+
+#[test]
+fn test_all_visualizers_render_active_audio() {
+    let mut factory = VisualizerFactory::new("spectrum_bars");
+    let audio = active_metrics();
+
+    for _ in 0..factory.list().len() {
+        let id = factory.current_id();
+        let shapes = render_shape_count(factory.current_mut(), &audio);
+        assert!(shapes > 0, "{id} drew nothing");
+        factory.next();
+    }
+}
+
+#[test]
+fn test_all_visualizers_survive_silence_and_unusual_metrics() {
+    let mut factory = VisualizerFactory::new("spectrum_bars");
+    let empty = AudioMetrics {
+        waveform: Vec::new(),
+        spectrum: Vec::new(),
+        raw_spectrum: Vec::new(),
+        ..active_metrics()
+    };
+    let short = AudioMetrics {
+        waveform: vec![0.1],
+        spectrum: vec![0.5; 3],
+        raw_spectrum: vec![0.5; 3],
+        ..active_metrics()
+    };
+
+    for _ in 0..factory.list().len() {
+        for audio in [&AudioMetrics::default(), &empty, &short] {
+            render_shape_count(factory.current_mut(), audio);
+        }
+        factory.next();
     }
 }
