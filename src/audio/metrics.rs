@@ -1,25 +1,23 @@
 #[derive(Debug, Clone)]
 pub struct AudioMetrics {
-    /// Normalized time-domain waveform values [-1.0, 1.0]
+    /// Time-domain waveform values [-1.0, 1.0]
     pub waveform: Vec<f32>,
-    /// Smoothed frequency bins [0.0, 1.0]
+    /// Smoothed frequency bars normalized by the AGC [0.0, 1.0]
     pub spectrum: Vec<f32>,
-    /// Raw un-smoothed FFT magnitude bins
+    /// Un-smoothed bar magnitudes. Relative values for display, not calibrated levels.
     pub raw_spectrum: Vec<f32>,
-    /// Energy in the bass frequency band (20Hz - 250Hz) [0.0, 1.0]
+    /// Strongest bar in the bass band (20 Hz - 250 Hz) [0.0, 1.0]
     pub bass: f32,
-    /// Energy in the midrange band (250Hz - 4000Hz) [0.0, 1.0]
+    /// Average bar in the midrange band (250 Hz - 4000 Hz) [0.0, 1.0]
     pub mid: f32,
-    /// Energy in the treble band (4000Hz - 20000Hz) [0.0, 1.0]
+    /// Average bar in the treble band (above 4000 Hz) [0.0, 1.0]
     pub treble: f32,
-    /// Total normalized RMS volume level [0.0, 1.0]
+    /// Weighted mix of the three bands [0.0, 1.0]
     pub volume: f32,
-    /// Instantaneous peak level [0.0, 1.0]
+    /// Strongest smoothed bar [0.0, 1.0]
     pub peak: f32,
-    /// Beat/transient trigger flag (true if a bass kick was detected this frame)
+    /// True only on the frame a bass transient starts
     pub is_beat: bool,
-    /// Current calculated dynamic gain multiplier
-    pub current_gain: f32,
 }
 
 impl AudioMetrics {
@@ -42,7 +40,6 @@ impl Default for AudioMetrics {
             volume: 0.0,
             peak: 0.0,
             is_beat: false,
-            current_gain: 1.0,
         }
     }
 }

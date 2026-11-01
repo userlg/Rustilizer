@@ -51,8 +51,8 @@ impl Visualizer for FrequencyRingsVisualizer {
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
         let mut rng = rand::thread_rng();
 
-        // Spawn ring on beat or high energy
-        if (audio.is_beat || audio.bass > 0.4) && self.rings.len() < 24 {
+        // Spawn ring on beat
+        if audio.is_beat && self.rings.len() < 24 {
             self.rings.push(Ring {
                 radius: 10.0,
                 max_radius: rng.gen_range(220.0..420.0),

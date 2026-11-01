@@ -4,6 +4,11 @@ use egui::{Align, Color32, Context, Layout, Rect, RichText, Sense, Stroke, Ui, V
 
 pub struct TitleBar;
 
+fn toggle_maximized(ctx: &Context) {
+    let is_maximized = ctx.input(|i| i.viewport().maximized.unwrap_or(false));
+    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!is_maximized));
+}
+
 impl TitleBar {
     pub fn render(
         ui: &mut Ui,
@@ -82,7 +87,7 @@ impl TitleBar {
                 };
                 ui.painter().circle_filled(max_pos, btn_radius, max_color);
                 if max_resp.clicked() {
-                    ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+                    toggle_maximized(ctx);
                 }
 
                 ui.add_space(20.0);
@@ -127,9 +132,12 @@ impl TitleBar {
                         ui.cursor().min,
                         Vec2::new(drag_space, titlebar_height),
                     );
-                    let resp = ui.allocate_rect(drag_rect, Sense::drag());
-                    if resp.dragged() {
+                    let resp = ui.allocate_rect(drag_rect, Sense::click_and_drag());
+                    if resp.drag_started() {
                         ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+                    }
+                    if resp.double_clicked() {
+                        toggle_maximized(ctx);
                     }
                 }
             });

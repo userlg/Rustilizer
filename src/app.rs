@@ -1,10 +1,29 @@
 use crate::audio::{AudioCaptureManager, DspProcessor};
 use crate::config::AppConfig;
 use crate::theme::ThemeManager;
-use crate::ui::{QuickMenu, SettingsDialog, TitleBar};
+use crate::ui::{handle_window_resize, QuickMenu, SettingsDialog, TitleBar};
 use crate::visualizers::VisualizerFactory;
 use egui::{CentralPanel, Color32, Context, Key, ViewportCommand};
-use std::time::Instant;
+use std::time::{Duration, Instant};
+
+/// Repaint rate while nothing moves. It only needs to notice when audio returns.
+const IDLE_REPAINT_INTERVAL: Duration = Duration::from_millis(100);
+/// Keeps full rate after the sound stops, while bars and effects finish falling.
+const SETTLE_AFTER_SOUND: Duration = Duration::from_secs(2);
+/// Wakes slightly early, so that vsync paces a limit equal to the display's refresh rate.
+const REPAINT_SLACK: Duration = Duration::from_millis(1);
+
+/// Time to wait before the next frame. Passing the time already spent on this frame
+/// keeps the frame rate at the limit.
+pub fn next_repaint_delay(fps_limit: u32, is_animating: bool, frame_elapsed: Duration) -> Duration {
+    if is_animating {
+        Duration::from_secs_f32(1.0 / fps_limit.max(1) as f32)
+            .saturating_sub(frame_elapsed)
+            .saturating_sub(REPAINT_SLACK)
+    } else {
+        IDLE_REPAINT_INTERVAL
+    }
+}
 
 pub struct RustilizerApp {
     config: AppConfig,
@@ -18,20 +37,27 @@ pub struct RustilizerApp {
     fps: f32,
     frame_count: u32,
     fps_timer: Instant,
+    last_sound: Instant,
+    preferences_error: Option<String>,
 }
 
 impl RustilizerApp {
-    pub fn new(_cc: &eframe::CreationContext<'_>) -> Self {
-        let config = AppConfig::load();
+    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
+        let (config, preferences_error) = AppConfig::load();
         let mut audio_capture = AudioCaptureManager::new();
 
         audio_capture.start_configured(config.audio_device_name.as_deref(), config.use_loopback);
+
+        if config.is_fullscreen {
+            cc.egui_ctx
+                .send_viewport_cmd(ViewportCommand::Fullscreen(true));
+        }
 
         let dsp = DspProcessor::new(
             config.fft_size,
             audio_capture.sample_rate,
             64,
-            config.smoothing,
+            config.bar_smoothing,
         );
 
         let visualizers = VisualizerFactory::new(&config.visualizer_style);
@@ -49,6 +75,8 @@ impl RustilizerApp {
             fps: 60.0,
             frame_count: 0,
             fps_timer: Instant::now(),
+            last_sound: Instant::now(),
+            preferences_error,
         }
     }
 
@@ -101,6 +129,9 @@ impl RustilizerApp {
         // Ctrl+,: Settings Preferences Modal
         if is_ctrl && input.key_pressed(Key::Comma) {
             self.show_settings = !self.show_settings;
+            if self.show_settings {
+                self.audio_capture.refresh_devices();
+            }
         }
 
         // ESC: Close open dialogs / HUD or Exit Fullscreen
@@ -145,12 +176,15 @@ impl eframe::App for RustilizerApp {
         // 1. Capture & Process Audio
         self.audio_capture.recover_lost_stream();
         self.dsp.set_sample_rate(self.audio_capture.sample_rate);
-        self.dsp.set_smoothing(self.config.smoothing);
+        self.dsp.set_smoothing(self.config.bar_smoothing);
         let samples = self.audio_capture.read_latest_samples();
         let audio_metrics = self.dsp.process(samples, dt, self.config.gain);
 
         // 2. Update Visualizer Physics
-        self.visualizers.current_mut().update(dt, &audio_metrics);
+        self.visualizers.current_mut().update(dt, audio_metrics);
+        if audio_metrics.has_sound() {
+            self.last_sound = now;
+        }
 
         // 3. Render Canvas
         let current_theme = self.themes.current().clone();
@@ -185,9 +219,13 @@ impl eframe::App for RustilizerApp {
                     &painter,
                     canvas_rect,
                     &current_theme,
-                    &audio_metrics,
+                    audio_metrics,
                 );
             });
+
+        if !self.config.is_fullscreen {
+            handle_window_resize(ctx);
+        }
 
         // 4. Overlays & Dialogs
         QuickMenu::render(
@@ -196,7 +234,7 @@ impl eframe::App for RustilizerApp {
             &mut self.visualizers,
             &mut self.themes,
             &mut self.config.gain,
-            &mut self.config.smoothing,
+            &mut self.config.bar_smoothing,
         );
 
         let mut should_reinit_dsp = false;
@@ -207,6 +245,7 @@ impl eframe::App for RustilizerApp {
             &mut self.audio_capture,
             &current_theme,
             &mut should_reinit_dsp,
+            &mut self.preferences_error,
         );
 
         if should_reinit_dsp {
@@ -214,17 +253,27 @@ impl eframe::App for RustilizerApp {
                 self.config.fft_size,
                 self.audio_capture.sample_rate,
                 64,
-                self.config.smoothing,
+                self.config.bar_smoothing,
             );
         }
 
-        // Request continuous GPU redraw
-        ctx.request_repaint();
+        let is_minimized = ctx.input(|i| i.viewport().minimized.unwrap_or(false));
+        let is_animating =
+            !is_minimized && now.duration_since(self.last_sound) < SETTLE_AFTER_SOUND;
+        ctx.request_repaint_after(next_repaint_delay(
+            self.config.fps_limit,
+            is_animating,
+            now.elapsed(),
+        ));
     }
 
     fn save(&mut self, _storage: &mut dyn eframe::Storage) {
         self.config.theme = self.themes.current_id().to_string();
         self.config.visualizer_style = self.visualizers.current_id().to_string();
-        let _ = self.config.save();
+        self.preferences_error = self
+            .config
+            .save()
+            .err()
+            .map(|err| format!("Could not save preferences: {err}"));
     }
 }

@@ -36,3 +36,14 @@ pub fn quadratic_bezier(p0: egui::Pos2, p1: egui::Pos2, p2: egui::Pos2, t: f32) 
     let y = one_minus_t * one_minus_t * p0.y + 2.0 * one_minus_t * t * p1.y + t * t * p2.y;
     egui::pos2(x, y)
 }
+
+/// Converts a chance tuned per frame at 60 FPS into the chance for a frame lasting `dt`,
+/// so that effects spawn at the same rate at any frame rate.
+pub fn chance_for_frame(chance_at_60_fps: f64, dt: f32) -> f64 {
+    (chance_at_60_fps * dt as f64 * 60.0).clamp(0.0, 1.0)
+}
+
+/// Converts a per-frame decay factor tuned at 60 FPS into the factor for a frame lasting `dt`.
+pub fn decay_for_frame(factor_at_60_fps: f32, dt: f32) -> f32 {
+    factor_at_60_fps.powf(dt * 60.0)
+}

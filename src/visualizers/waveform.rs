@@ -1,7 +1,7 @@
 use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::with_alpha;
+use crate::utils::{chance_for_frame, with_alpha};
 use egui::{Painter, Pos2, Rect, Stroke, Ui, Vec2};
 use rand::Rng;
 
@@ -57,7 +57,7 @@ impl Visualizer for WaveformVisualizer {
             let mut rng = rand::thread_rng();
             if audio.peak > 0.4 && self.sparks.len() < 80 {
                 for (i, &sample) in audio.waveform.iter().enumerate() {
-                    if sample.abs() > 0.6 && rng.gen_bool(0.08) {
+                    if sample.abs() > 0.6 && rng.gen_bool(chance_for_frame(0.08, dt)) {
                         let norm_x = i as f32 / audio.waveform.len() as f32;
                         self.sparks.push(Spark {
                             pos: Pos2::new(norm_x, 0.5 + sample * 0.4),

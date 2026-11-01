@@ -1,6 +1,9 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+
+pub const FFT_SIZES: [usize; 4] = [512, 1024, 2048, 4096];
+pub const FPS_LIMITS: [u32; 4] = [30, 60, 120, 144];
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -8,7 +11,9 @@ pub struct AppConfig {
     pub theme: String,
     pub visualizer_style: String,
     pub fft_size: usize,
-    pub smoothing: f32,
+    /// 0.0 follows the audio at once; 1.0 is the slowest response. Saved under a new
+    /// name because the old `smoothing` value meant the opposite.
+    pub bar_smoothing: f32,
     pub gain: f32,
     pub fps_limit: u32,
     pub transparent_background: bool,
@@ -23,7 +28,7 @@ impl Default for AppConfig {
             theme: "cyberpunk".to_string(),
             visualizer_style: "spectrum_bars".to_string(),
             fft_size: 2048,
-            smoothing: 0.80,
+            bar_smoothing: 0.25,
             gain: 1.5,
             fps_limit: 60,
             transparent_background: false,
@@ -37,32 +42,80 @@ impl Default for AppConfig {
 impl AppConfig {
     pub fn config_path() -> PathBuf {
         if let Some(proj_dirs) = directories::ProjectDirs::from("com", "Rustilizer", "Rustilizer") {
-            let config_dir = proj_dirs.config_dir();
-            let _ = fs::create_dir_all(config_dir);
-            config_dir.join("config.json")
+            proj_dirs.config_dir().join("config.json")
         } else {
             PathBuf::from("config.json")
         }
     }
 
-    pub fn load() -> Self {
-        let path = Self::config_path();
-        if path.exists() {
-            if let Ok(content) = fs::read_to_string(&path) {
-                if let Ok(config) = serde_json::from_str::<Self>(&content) {
-                    return config;
-                }
+    /// Returns the saved configuration, plus a message if it could not be used.
+    pub fn load() -> (Self, Option<String>) {
+        Self::load_from(&Self::config_path())
+    }
+
+    pub fn load_from(path: &Path) -> (Self, Option<String>) {
+        let content = match fs::read_to_string(path) {
+            Ok(content) => content,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+                return (Self::default(), None);
+            }
+            Err(err) => {
+                let message = format!("Could not read preferences: {err}");
+                return (Self::default(), Some(message));
+            }
+        };
+
+        match serde_json::from_str::<Self>(&content) {
+            Ok(config) => (config.validated(), None),
+            Err(err) => {
+                // Keeps the unreadable file, because the next save replaces it.
+                let backup = path.with_extension("json.corrupt");
+                let _ = fs::copy(path, &backup);
+                let message = format!(
+                    "Preferences were unreadable and were reset ({err}). A copy is at {}.",
+                    backup.display()
+                );
+                (Self::default(), Some(message))
             }
         }
-        Self::default()
+    }
+
+    /// Replaces values that the application cannot use with safe ones.
+    pub fn validated(mut self) -> Self {
+        let defaults = Self::default();
+
+        if !FFT_SIZES.contains(&self.fft_size) {
+            self.fft_size = defaults.fft_size;
+        }
+        if !FPS_LIMITS.contains(&self.fps_limit) {
+            self.fps_limit = defaults.fps_limit;
+        }
+        self.gain = if self.gain.is_finite() {
+            self.gain.clamp(0.2, 5.0)
+        } else {
+            defaults.gain
+        };
+        self.bar_smoothing = if self.bar_smoothing.is_finite() {
+            self.bar_smoothing.clamp(0.0, 1.0)
+        } else {
+            defaults.bar_smoothing
+        };
+        self
     }
 
     pub fn save(&self) -> Result<(), std::io::Error> {
-        let path = Self::config_path();
+        self.save_to(&Self::config_path())
+    }
+
+    /// Writes to a temporary file first, so an interrupted save cannot damage the
+    /// existing preferences.
+    pub fn save_to(&self, path: &Path) -> Result<(), std::io::Error> {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
         let json = serde_json::to_string_pretty(self).map_err(std::io::Error::other)?;
-        fs::write(path, json)
+        let temporary = path.with_extension("json.tmp");
+        fs::write(&temporary, json)?;
+        fs::rename(&temporary, path)
     }
 }

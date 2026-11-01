@@ -1,7 +1,7 @@
 use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::with_alpha;
+use crate::utils::{chance_for_frame, with_alpha};
 use egui::{Color32, FontId, Painter, Pos2, Rect, Stroke, Ui};
 use rand::Rng;
 
@@ -89,7 +89,7 @@ impl Visualizer for MatrixRainVisualizer {
             col.y += speed * dt;
 
             // Mutate glyphs on treble hits
-            if audio.treble > 0.2 && rng.gen_bool(0.1) {
+            if audio.treble > 0.2 && rng.gen_bool(chance_for_frame(0.1, dt)) {
                 let rand_idx = rng.gen_range(0..col.chars.len());
                 col.chars[rand_idx] = self.glyph_set[rng.gen_range(0..self.glyph_set.len())];
             }

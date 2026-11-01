@@ -46,12 +46,11 @@ fn active_metrics() -> AudioMetrics {
         volume: 0.7,
         peak: 1.0,
         is_beat: true,
-        ..Default::default()
     }
 }
 
 /// Runs update and render inside a headless egui frame, with no window or GPU.
-fn render_shape_count(visualizer: &mut dyn Visualizer, audio: &AudioMetrics) -> usize {
+fn render_shapes(visualizer: &mut dyn Visualizer, audio: &AudioMetrics) -> Vec<egui::Shape> {
     let theme = ThemeManager::new("cyberpunk").current().clone();
     let input = egui::RawInput {
         screen_rect: Some(egui::Rect::from_min_size(
@@ -72,7 +71,11 @@ fn render_shape_count(visualizer: &mut dyn Visualizer, audio: &AudioMetrics) -> 
         });
     });
 
-    output.shapes.len()
+    output
+        .shapes
+        .into_iter()
+        .map(|clipped| clipped.shape)
+        .collect()
 }
 
 #[test]
@@ -82,8 +85,8 @@ fn test_all_visualizers_render_active_audio() {
 
     for _ in 0..factory.list().len() {
         let id = factory.current_id();
-        let shapes = render_shape_count(factory.current_mut(), &audio);
-        assert!(shapes > 0, "{id} drew nothing");
+        let shapes = render_shapes(factory.current_mut(), &audio);
+        assert!(!shapes.is_empty(), "{id} drew nothing");
         factory.next();
     }
 }
@@ -106,7 +109,13 @@ fn test_all_visualizers_survive_silence_and_unusual_metrics() {
 
     for _ in 0..factory.list().len() {
         for audio in [&AudioMetrics::default(), &empty, &short] {
-            render_shape_count(factory.current_mut(), audio);
+            for shape in render_shapes(factory.current_mut(), audio) {
+                assert!(
+                    !shape.visual_bounding_rect().any_nan(),
+                    "{} produced a NaN coordinate",
+                    factory.current_id()
+                );
+            }
         }
         factory.next();
     }

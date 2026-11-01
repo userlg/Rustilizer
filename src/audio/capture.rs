@@ -1,14 +1,17 @@
-use crate::audio::sample_ring::SampleRing;
+use crate::audio::sample_ring::{push_interleaved, SampleRing};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{
     BuildStreamError, Device, FromSample, Host, InputCallbackInfo, SampleFormat, SizedSample,
     Stream, StreamConfig,
 };
+use rtrb::{Consumer, Producer, RingBuffer};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-const SAMPLE_CAPACITY: usize = 4096;
+const HISTORY_CAPACITY: usize = 4096;
+/// About 340 ms at 48 kHz, which outlasts the slowest repaint interval.
+const QUEUE_CAPACITY: usize = 16384;
 const MAX_SAMPLE_AGE: Duration = Duration::from_millis(150);
 const RECONNECT_INTERVAL: Duration = Duration::from_secs(2);
 const NO_DEVICE_LABEL: &str = "No Device Connected";
@@ -18,12 +21,15 @@ const MIC_PREFIX: &str = "Mic: ";
 pub struct AudioCaptureManager {
     host: Host,
     stream: Option<Stream>,
-    ring: Arc<Mutex<SampleRing>>,
+    queue: Option<Consumer<f32>>,
+    history: SampleRing,
     stream_failed: Arc<AtomicBool>,
     read_buffer: Vec<f32>,
     requested_device: Option<String>,
+    is_on_fallback: bool,
     prefer_loopback: bool,
     last_connect_attempt: Instant,
+    available_devices: Vec<(String, bool)>,
     pub sample_rate: u32,
     pub active_device_name: String,
     pub is_loopback: bool,
@@ -41,12 +47,15 @@ impl AudioCaptureManager {
         Self {
             host: cpal::default_host(),
             stream: None,
-            ring: new_ring(),
+            queue: None,
+            history: SampleRing::new(HISTORY_CAPACITY),
             stream_failed: Arc::new(AtomicBool::new(false)),
-            read_buffer: vec![0.0; SAMPLE_CAPACITY],
+            read_buffer: vec![0.0; HISTORY_CAPACITY],
             requested_device: None,
+            is_on_fallback: false,
             prefer_loopback: true,
             last_connect_attempt: Instant::now(),
+            available_devices: Vec::new(),
             sample_rate: 48000,
             active_device_name: NO_DEVICE_LABEL.to_string(),
             is_loopback: true,
@@ -54,7 +63,13 @@ impl AudioCaptureManager {
         }
     }
 
-    pub fn list_devices(&self) -> Vec<(String, bool)> {
+    /// Devices found by the last `refresh_devices`.
+    pub fn available_devices(&self) -> &[(String, bool)] {
+        &self.available_devices
+    }
+
+    /// Queries the audio host, so call it when the list is needed, not on every frame.
+    pub fn refresh_devices(&mut self) {
         let mut devices = Vec::new();
         // Output devices for loopback
         if let Ok(outputs) = self.host.output_devices() {
@@ -72,11 +87,11 @@ impl AudioCaptureManager {
                 }
             }
         }
-        devices
+        self.available_devices = devices;
     }
 
     /// Starts from the saved device, falling back to the default if it is gone.
-    /// The saved choice is kept, so that it is tried again on the next launch.
+    /// The saved choice is kept, so that capture can return to it when it reappears.
     pub fn start_configured(&mut self, saved_device: Option<&str>, prefer_loopback: bool) {
         self.requested_device = saved_device.map(str::to_string);
         self.prefer_loopback = prefer_loopback;
@@ -88,6 +103,7 @@ impl AudioCaptureManager {
         match self.open_labeled_device(label) {
             Ok(()) => {
                 self.requested_device = Some(label.to_string());
+                self.is_on_fallback = false;
                 self.last_error = None;
                 Ok(())
             }
@@ -99,28 +115,49 @@ impl AudioCaptureManager {
         }
     }
 
-    /// Reconnects after the device is lost, such as when headphones are unplugged.
+    /// Reconnects after the device is lost, such as when headphones are unplugged,
+    /// and returns to the chosen device once it is available again.
     pub fn recover_lost_stream(&mut self) {
         if self.stream_failed.swap(false, Ordering::Relaxed) {
             self.stream = None;
+            self.queue = None;
             self.active_device_name = NO_DEVICE_LABEL.to_string();
+            self.connect();
+            return;
         }
 
-        if self.stream.is_none() && self.last_connect_attempt.elapsed() >= RECONNECT_INTERVAL {
+        if self.last_connect_attempt.elapsed() < RECONNECT_INTERVAL {
+            return;
+        }
+
+        if self.stream.is_none() {
             self.connect();
+        } else if self.is_on_fallback {
+            self.last_connect_attempt = Instant::now();
+            let requested_device = self.requested_device.clone();
+            if let Some(label) = requested_device.as_deref() {
+                if self.open_labeled_device(label).is_ok() {
+                    self.is_on_fallback = false;
+                    self.last_error = None;
+                }
+            }
         }
     }
 
     /// Latest mono samples, oldest first. Reads as silence when no audio is arriving.
     pub fn read_latest_samples(&mut self) -> &[f32] {
-        if let Ok(mut ring) = self.ring.lock() {
-            ring.read_fresh(&mut self.read_buffer, Instant::now(), MAX_SAMPLE_AGE);
+        let now = Instant::now();
+        if let Some(queue) = &mut self.queue {
+            self.history.drain(queue, now);
         }
+        self.history
+            .read_fresh(&mut self.read_buffer, now, MAX_SAMPLE_AGE);
         &self.read_buffer
     }
 
     fn connect(&mut self) {
         self.last_connect_attempt = Instant::now();
+        self.is_on_fallback = false;
 
         let requested_device = self.requested_device.clone();
         let mut error = None;
@@ -131,7 +168,10 @@ impl AudioCaptureManager {
                     self.last_error = None;
                     return;
                 }
-                Err(err) => error = Some(format!("{label}: {err}. Using the default device.")),
+                Err(err) => {
+                    self.is_on_fallback = true;
+                    error = Some(format!("{label}: {err}. Using the default device."));
+                }
             }
         }
 
@@ -184,15 +224,19 @@ impl AudioCaptureManager {
         }
         .map_err(|err| err.to_string())?;
 
-        let sample_format = supported_config.sample_format();
         let stream_config = supported_config.config();
-        let ring = new_ring();
+        let (producer, consumer) = RingBuffer::new(QUEUE_CAPACITY);
         let failed = Arc::new(AtomicBool::new(false));
 
-        let stream = match sample_format {
-            SampleFormat::F32 => build_stream::<f32>(device, &stream_config, &ring, &failed),
-            SampleFormat::I16 => build_stream::<i16>(device, &stream_config, &ring, &failed),
-            SampleFormat::U16 => build_stream::<u16>(device, &stream_config, &ring, &failed),
+        let stream = match supported_config.sample_format() {
+            SampleFormat::F32 => build_stream::<f32>(device, &stream_config, producer, &failed),
+            SampleFormat::F64 => build_stream::<f64>(device, &stream_config, producer, &failed),
+            SampleFormat::I8 => build_stream::<i8>(device, &stream_config, producer, &failed),
+            SampleFormat::I16 => build_stream::<i16>(device, &stream_config, producer, &failed),
+            SampleFormat::I32 => build_stream::<i32>(device, &stream_config, producer, &failed),
+            SampleFormat::U8 => build_stream::<u8>(device, &stream_config, producer, &failed),
+            SampleFormat::U16 => build_stream::<u16>(device, &stream_config, producer, &failed),
+            SampleFormat::U32 => build_stream::<u32>(device, &stream_config, producer, &failed),
             _ => Err(BuildStreamError::StreamConfigNotSupported),
         }
         .map_err(|err| err.to_string())?;
@@ -203,7 +247,8 @@ impl AudioCaptureManager {
             .unwrap_or_else(|_| "Unknown Device".to_string());
 
         self.stream = Some(stream);
-        self.ring = ring;
+        self.queue = Some(consumer);
+        self.history = SampleRing::new(HISTORY_CAPACITY);
         self.stream_failed = failed;
         self.sample_rate = stream_config.sample_rate.0;
         self.active_device_name = device_label(&dev_name, is_loopback);
@@ -230,14 +275,10 @@ fn device_label(name: &str, is_loopback: bool) -> String {
     format!("{prefix}{name}")
 }
 
-fn new_ring() -> Arc<Mutex<SampleRing>> {
-    Arc::new(Mutex::new(SampleRing::new(SAMPLE_CAPACITY)))
-}
-
 fn build_stream<T>(
     device: &Device,
     config: &StreamConfig,
-    ring: &Arc<Mutex<SampleRing>>,
+    mut queue: Producer<f32>,
     failed: &Arc<AtomicBool>,
 ) -> Result<Stream, BuildStreamError>
 where
@@ -245,15 +286,12 @@ where
     f32: FromSample<T>,
 {
     let channels = config.channels as usize;
-    let ring = ring.clone();
     let failed = failed.clone();
 
     device.build_input_stream(
         config,
         move |data: &[T], _: &InputCallbackInfo| {
-            if let Ok(mut ring) = ring.lock() {
-                ring.push_interleaved(data, channels, Instant::now());
-            }
+            push_interleaved(&mut queue, data, channels);
         },
         move |err| {
             eprintln!("Audio stream error: {err}");

@@ -1,91 +1,73 @@
+/// Slowest bar attack, reached at full smoothing.
+const MAX_ATTACK_TAU_SECS: f32 = 0.2;
+/// How much full smoothing slows the bars' fall.
+const SMOOTHING_FALL_SLOWDOWN: f32 = 2.0;
+const AGC_ATTACK_TAU_SECS: f32 = 0.046;
+const AGC_RELEASE_TAU_SECS: f32 = 3.3;
+const AGC_MIN_LEVEL: f32 = 0.0005;
+
+/// Fraction of the way a value moves toward its target in `dt`, with time constant
+/// `tau`. It makes the response the same at any frame rate.
+pub fn time_blend(dt: f32, tau: f32) -> f32 {
+    if tau <= 0.0 {
+        1.0
+    } else {
+        1.0 - (-dt / tau).exp()
+    }
+}
+
 /// CAVA-inspired smoothing filter with gravity falloff and auto-gain control (AGC).
 #[derive(Debug, Clone)]
 pub struct CavaFilter {
-    pub num_bars: usize,
-    pub smooth_factor: f32,
+    /// 0.0 follows the signal at once; 1.0 is the slowest response.
+    pub smoothing: f32,
+    /// Bar fall speed without smoothing, in full scale per second.
     pub falloff_rate: f32,
-    pub noise_floor: f32,
     prev_values: Vec<f32>,
-    peak_hold: Vec<f32>,
     running_max: f32,
 }
 
 impl CavaFilter {
-    pub fn new(num_bars: usize, smooth_factor: f32, falloff_rate: f32) -> Self {
+    pub fn new(num_bars: usize, smoothing: f32, falloff_rate: f32) -> Self {
         Self {
-            num_bars,
-            smooth_factor: smooth_factor.clamp(0.0, 0.99),
+            smoothing: smoothing.clamp(0.0, 1.0),
             falloff_rate,
-            noise_floor: 0.0005,
             prev_values: vec![0.0; num_bars],
-            peak_hold: vec![0.0; num_bars],
             running_max: 0.01,
         }
     }
 
-    pub fn resize(&mut self, num_bars: usize) {
-        if self.num_bars != num_bars {
-            self.num_bars = num_bars;
-            self.prev_values.resize(num_bars, 0.0);
-            self.peak_hold.resize(num_bars, 0.0);
-        }
-    }
-
-    pub fn reset(&mut self) {
-        self.prev_values.fill(0.0);
-        self.peak_hold.fill(0.0);
-        self.running_max = 0.01;
-    }
-
     /// Process raw frequency bins and return smoothed values normalized to [0.0, 1.0].
-    pub fn process(&mut self, raw_bins: &[f32], dt: f32, user_gain: f32) -> Vec<f32> {
-        let len = self.num_bars.min(raw_bins.len());
-        let mut output = vec![0.0; len];
+    pub fn process(&mut self, raw_bins: &[f32], dt: f32, user_gain: f32) -> &[f32] {
+        let len = self.prev_values.len().min(raw_bins.len());
 
         // 1. Find instant max for AGC tracking
-        let mut current_instant_max = 0.0001f32;
-        for &val in raw_bins.iter().take(len) {
-            if val > current_instant_max {
-                current_instant_max = val;
-            }
-        }
+        let instant_max = raw_bins.iter().take(len).fold(0.0f32, |max, &v| max.max(v));
 
         // 2. Smooth running max (fast attack, slow decay)
-        if current_instant_max > self.running_max {
-            self.running_max = self.running_max * 0.7 + current_instant_max * 0.3;
+        let agc_blend = if instant_max > self.running_max {
+            time_blend(dt, AGC_ATTACK_TAU_SECS)
         } else {
-            self.running_max = (self.running_max * 0.995).max(0.005);
-        }
+            time_blend(dt, AGC_RELEASE_TAU_SECS)
+        };
+        self.running_max += (instant_max - self.running_max) * agc_blend;
+        self.running_max = self.running_max.max(AGC_MIN_LEVEL);
 
-        let dynamic_scale = (1.0 / self.running_max.max(0.0001)) * user_gain;
+        let dynamic_scale = user_gain / self.running_max;
 
-        // 3. Apply smoothing, gravity falloff, and clipping
-        for i in 0..len {
-            let mut val = raw_bins[i];
+        // 3. Apply smoothing and gravity falloff
+        let attack_blend = time_blend(dt, self.smoothing * MAX_ATTACK_TAU_SECS);
+        let fall = self.falloff_rate * dt / (1.0 + self.smoothing * SMOOTHING_FALL_SLOWDOWN);
 
-            // Noise gate
-            if val < self.noise_floor {
-                val = 0.0;
-            }
-
-            // Normalize with dynamic AGC
-            let target = (val * dynamic_scale).clamp(0.0, 1.0);
-
-            // Exponential smoothing & gravity
-            let prev = self.prev_values[i];
-            let smoothed = if target > prev {
-                // Rising: fast responsive attack
-                prev * (1.0 - self.smooth_factor) + target * self.smooth_factor
+        for (prev, &raw) in self.prev_values.iter_mut().zip(raw_bins) {
+            let target = (raw * dynamic_scale).clamp(0.0, 1.0);
+            *prev = if target > *prev {
+                *prev + (target - *prev) * attack_blend
             } else {
-                // Falling: gravity falloff
-                let fall = self.falloff_rate * dt.max(0.016);
-                (prev - fall).max(target).max(0.0)
+                (*prev - fall).max(target)
             };
-
-            self.prev_values[i] = smoothed;
-            output[i] = smoothed;
         }
 
-        output
+        &self.prev_values[..len]
     }
 }

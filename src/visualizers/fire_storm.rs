@@ -1,7 +1,7 @@
 use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{lerp, with_alpha};
+use crate::utils::{chance_for_frame, lerp, with_alpha};
 use egui::{Painter, Pos2, Rect, Ui, Vec2};
 use rand::Rng;
 
@@ -56,7 +56,7 @@ impl Visualizer for FireStormVisualizer {
         let num_bars = audio.spectrum.len();
         if audio.has_sound() && num_bars > 0 && self.particles.len() < 220 {
             for (i, &val) in audio.spectrum.iter().enumerate() {
-                if val > 0.1 && rng.gen_bool(0.25) {
+                if val > 0.1 && rng.gen_bool(chance_for_frame(0.25, dt)) {
                     let norm_x = i as f32 / num_bars as f32;
                     let intensity = val * (0.8 + audio.bass * 0.5);
 

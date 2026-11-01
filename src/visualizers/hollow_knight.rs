@@ -1,7 +1,7 @@
 use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{lerp, with_alpha};
+use crate::utils::{chance_for_frame, lerp, with_alpha};
 use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
 use rand::Rng;
 use std::f32::consts::PI;
@@ -60,7 +60,7 @@ impl Visualizer for HollowKnightVisualizer {
             self.tendril_phase += dt * 3.0;
 
             let mut rng = rand::thread_rng();
-            if self.spores.len() < 50 && rng.gen_bool(0.1) {
+            if self.spores.len() < 50 && rng.gen_bool(chance_for_frame(0.1, dt)) {
                 self.spores.push(Spore {
                     pos: Pos2::new(rng.gen_range(0.2..0.8), rng.gen_range(0.6..0.95)),
                     vel: Vec2::new(rng.gen_range(-0.03..0.03), rng.gen_range(-0.15..-0.05)),

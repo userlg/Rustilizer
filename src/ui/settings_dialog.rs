@@ -1,5 +1,5 @@
 use crate::audio::AudioCaptureManager;
-use crate::config::AppConfig;
+use crate::config::{AppConfig, FFT_SIZES, FPS_LIMITS};
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
 use egui::{Align, Color32, Frame, Layout, RichText, Stroke, Window};
@@ -14,6 +14,7 @@ impl SettingsDialog {
         audio_manager: &mut AudioCaptureManager,
         theme: &ColorTheme,
         on_apply: &mut bool,
+        preferences_error: &mut Option<String>,
     ) {
         if !*is_open {
             return;
@@ -45,7 +46,7 @@ impl SettingsDialog {
                 );
                 ui.add_space(4.0);
 
-                let devices = audio_manager.list_devices();
+                let devices = audio_manager.available_devices();
                 let active_name = audio_manager.active_device_name.clone();
 
                 egui::ComboBox::from_id_salt("audio_device_combo")
@@ -53,9 +54,9 @@ impl SettingsDialog {
                     .width(ui.available_width() - 4.0)
                     .show_ui(ui, |ui| {
                         for (dev_name, is_loopback) in devices {
-                            let is_selected = active_name == dev_name;
-                            if ui.selectable_label(is_selected, &dev_name).clicked() {
-                                new_device_target = Some((dev_name, is_loopback));
+                            let is_selected = active_name == *dev_name;
+                            if ui.selectable_label(is_selected, dev_name).clicked() {
+                                new_device_target = Some((dev_name.clone(), *is_loopback));
                             }
                         }
                     });
@@ -80,8 +81,7 @@ impl SettingsDialog {
 
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("FFT Size:").color(with_alpha(theme.text, 200)));
-                    let sizes = [512, 1024, 2048, 4096];
-                    for &sz in &sizes {
+                    for sz in FFT_SIZES {
                         let is_sel = config.fft_size == sz;
                         let btn =
                             egui::Button::new(RichText::new(format!("{sz}")).color(if is_sel {
@@ -124,8 +124,7 @@ impl SettingsDialog {
 
                 ui.horizontal(|ui| {
                     ui.label(RichText::new("Target Framerate:").color(with_alpha(theme.text, 200)));
-                    let fps_options = [30, 60, 120, 144];
-                    for &fps in &fps_options {
+                    for fps in FPS_LIMITS {
                         let is_sel = config.fps_limit == fps;
                         let btn = egui::Button::new(RichText::new(format!("{fps} FPS")).color(
                             if is_sel {
@@ -166,10 +165,20 @@ impl SettingsDialog {
                     .rounding(8.0);
 
                     if ui.add(save_btn).clicked() {
-                        let _ = config.save();
-                        should_close = true;
+                        *preferences_error = config
+                            .save()
+                            .err()
+                            .map(|err| format!("Could not save preferences: {err}"));
+                        if preferences_error.is_none() {
+                            should_close = true;
+                        }
                     }
                 });
+
+                if let Some(error) = preferences_error.as_deref() {
+                    ui.add_space(4.0);
+                    ui.colored_label(Color32::from_rgb(255, 120, 110), error);
+                }
             });
 
         if let Some((dev_name, is_loopback)) = new_device_target {

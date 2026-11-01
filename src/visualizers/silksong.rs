@@ -1,7 +1,7 @@
 use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::with_alpha;
+use crate::utils::{chance_for_frame, with_alpha};
 use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
 use rand::Rng;
 use std::f32::consts::PI;
@@ -59,7 +59,7 @@ impl Visualizer for SilksongVisualizer {
             self.thread_phase += dt * 6.0;
 
             let mut rng = rand::thread_rng();
-            if self.particles.len() < 40 && rng.gen_bool(0.12) {
+            if self.particles.len() < 40 && rng.gen_bool(chance_for_frame(0.12, dt)) {
                 self.particles.push(SilkParticle {
                     pos: Pos2::new(rng.gen_range(0.2..0.8), rng.gen_range(0.2..0.8)),
                     vel: Vec2::new(rng.gen_range(-0.04..0.04), rng.gen_range(-0.06..-0.01)),

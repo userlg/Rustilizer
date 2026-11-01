@@ -10,6 +10,10 @@ fn main() {
         );
         res.set("LegalCopyright", "Copyright (C) 2026");
         if let Err(e) = res.compile() {
+            // A release without its icon must not pass as a good build.
+            if std::env::var("PROFILE").as_deref() == Ok("release") {
+                panic!("Failed to compile Windows resource: {e}");
+            }
             eprintln!("Warning: Failed to compile Windows resource: {e}");
         }
     }

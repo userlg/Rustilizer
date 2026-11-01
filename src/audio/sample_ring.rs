@@ -1,7 +1,26 @@
 use cpal::{FromSample, Sample};
+use rtrb::{Consumer, Producer};
 use std::time::{Duration, Instant};
 
-/// Mono sample history shared between the audio callback and the UI thread.
+/// Downmixes interleaved audio to mono and queues it for the UI thread. Runs on the
+/// real-time audio thread, so it neither blocks nor allocates. If the queue is full,
+/// which means the UI has stalled, the new samples are dropped.
+pub fn push_interleaved<T>(queue: &mut Producer<f32>, data: &[T], channels: usize)
+where
+    T: Sample,
+    f32: FromSample<T>,
+{
+    if channels == 0 {
+        return;
+    }
+
+    for frame in data.chunks_exact(channels) {
+        let sum: f32 = frame.iter().map(|&s| f32::from_sample(s)).sum();
+        let _ = queue.push(sum / channels as f32);
+    }
+}
+
+/// Mono sample history owned by the UI thread and fed from the audio queue.
 pub struct SampleRing {
     samples: Vec<f32>,
     write_pos: usize,
@@ -17,29 +36,20 @@ impl SampleRing {
         }
     }
 
-    /// Downmixes interleaved audio to mono and stores it. Does not allocate,
-    /// because it runs on the real-time audio thread.
-    pub fn push_interleaved<T>(&mut self, data: &[T], channels: usize, now: Instant)
-    where
-        T: Sample,
-        f32: FromSample<T>,
-    {
-        let capacity = self.samples.len();
-        if channels == 0 || capacity == 0 {
+    /// Moves everything waiting in the queue into the history.
+    pub fn drain(&mut self, queue: &mut Consumer<f32>, now: Instant) {
+        let waiting = queue.slots();
+        if waiting == 0 || self.samples.is_empty() {
             return;
         }
 
-        let frames = data.len() / channels;
-        // A block larger than the ring only needs its newest frames.
-        let skipped_frames = frames.saturating_sub(capacity);
-
-        for frame in data.chunks_exact(channels).skip(skipped_frames) {
-            let sum: f32 = frame.iter().map(|&s| f32::from_sample(s)).sum();
-            self.samples[self.write_pos] = sum / channels as f32;
-            self.write_pos = (self.write_pos + 1) % capacity;
-        }
-
-        if frames > 0 {
+        if let Ok(chunk) = queue.read_chunk(waiting) {
+            let (first, second) = chunk.as_slices();
+            for &sample in first.iter().chain(second) {
+                self.samples[self.write_pos] = sample;
+                self.write_pos = (self.write_pos + 1) % self.samples.len();
+            }
+            chunk.commit_all();
             self.last_write = Some(now);
         }
     }

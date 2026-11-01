@@ -1,7 +1,7 @@
 use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{lerp, with_alpha};
+use crate::utils::{chance_for_frame, decay_for_frame, lerp, with_alpha};
 use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
 use rand::Rng;
 
@@ -66,7 +66,7 @@ impl Visualizer for ParticleCosmosVisualizer {
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
         if !audio.has_sound() {
             for p in &mut self.particles {
-                p.vel *= 0.85;
+                p.vel *= decay_for_frame(0.85, dt);
                 if !p.history.is_empty() {
                     p.history.remove(0);
                 }
@@ -100,7 +100,7 @@ impl Visualizer for ParticleCosmosVisualizer {
             let swirl = Vec2::new(-to_center.y, to_center.x).normalized() * 35.0;
 
             p.vel += (gravity + repulsion + swirl) * dt;
-            p.vel *= 0.94; // Drag
+            p.vel *= decay_for_frame(0.94, dt); // Drag
 
             p.pos += (p.vel * dt) * 0.001;
 
@@ -123,7 +123,7 @@ impl Visualizer for ParticleCosmosVisualizer {
             }
 
             // Random subtle jitter
-            if rng.gen_bool(0.05) {
+            if rng.gen_bool(chance_for_frame(0.05, dt)) {
                 p.vel += Vec2::new(rng.gen_range(-20.0..20.0), rng.gen_range(-20.0..20.0));
             }
         }

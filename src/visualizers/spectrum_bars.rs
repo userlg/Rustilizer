@@ -1,7 +1,7 @@
 use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{lerp, with_alpha};
+use crate::utils::{chance_for_frame, lerp, with_alpha};
 use egui::{Painter, Pos2, Rect, Stroke, Ui, Vec2};
 use rand::Rng;
 
@@ -79,7 +79,7 @@ impl Visualizer for SpectrumBarsVisualizer {
         let mut rng = rand::thread_rng();
         if audio.volume > 0.1 && self.embers.len() < 120 {
             for (i, &val) in audio.spectrum.iter().enumerate() {
-                if val > 0.5 && rng.gen_bool(0.12) {
+                if val > 0.5 && rng.gen_bool(chance_for_frame(0.12, dt)) {
                     let bar_norm = i as f32 / num_bars as f32;
                     self.embers.push(Ember {
                         pos: Pos2::new(bar_norm, 1.0 - val),
