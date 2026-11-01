@@ -1,9 +1,9 @@
-use egui::{Painter, Pos2, Rect, Ui, Vec2};
-use rand::Rng;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{with_alpha, lerp};
-use super::Visualizer;
+use crate::utils::{lerp, with_alpha};
+use egui::{Painter, Pos2, Rect, Ui, Vec2};
+use rand::Rng;
 
 struct FlameParticle {
     pos: Pos2,
@@ -100,7 +100,11 @@ impl Visualizer for FireStormVisualizer {
                 let color = theme.sample_gradient(lerp(0.0, 1.0, color_t));
                 let size = p.size * (1.0 - progress * 0.6);
 
-                painter.circle_filled(Pos2::new(sx, sy), size * 1.4, with_alpha(color, (alpha as f32 * 0.4) as u8));
+                painter.circle_filled(
+                    Pos2::new(sx, sy),
+                    size * 1.4,
+                    with_alpha(color, (alpha as f32 * 0.4) as u8),
+                );
                 painter.circle_filled(Pos2::new(sx, sy), size, with_alpha(color, alpha));
             } else {
                 // Rising spark ember

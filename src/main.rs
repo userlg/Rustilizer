@@ -1,23 +1,21 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use rustilizer::RustilizerApp;
 use eframe::egui;
+use rustilizer::RustilizerApp;
 
 fn main() -> eframe::Result<()> {
     // Load embedded icon
     let icon_bytes = include_bytes!("../assets/icon.png");
-    let icon = image::load_from_memory(icon_bytes)
-        .ok()
-        .and_then(|img| {
-            let rgba = img.to_rgba8();
-            let (w, h) = rgba.dimensions();
-            egui::IconData {
-                rgba: rgba.into_raw(),
-                width: w,
-                height: h,
-            }
-            .into()
-        });
+    let icon = image::load_from_memory(icon_bytes).ok().and_then(|img| {
+        let rgba = img.to_rgba8();
+        let (w, h) = rgba.dimensions();
+        egui::IconData {
+            rgba: rgba.into_raw(),
+            width: w,
+            height: h,
+        }
+        .into()
+    });
 
     let mut viewport = egui::ViewportBuilder::default()
         .with_title("Rustilizer")

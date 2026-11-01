@@ -1,9 +1,9 @@
-use egui::{Painter, Rect, Stroke, Ui};
-use rand::Rng;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
-use super::Visualizer;
+use egui::{Painter, Rect, Stroke, Ui};
+use rand::Rng;
 
 struct Ring {
     radius: f32,
@@ -84,7 +84,11 @@ impl Visualizer for FrequencyRingsVisualizer {
             let prog = ring.life / ring.max_life;
             let alpha = ((1.0 - prog) * 220.0) as u8;
             let col = theme.sample_gradient(ring.color_t);
-            painter.circle_stroke(center, ring.radius, Stroke::new(2.5 * (1.0 - prog), with_alpha(col, alpha)));
+            painter.circle_stroke(
+                center,
+                ring.radius,
+                Stroke::new(2.5 * (1.0 - prog), with_alpha(col, alpha)),
+            );
         }
     }
 }

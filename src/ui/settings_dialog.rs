@@ -1,8 +1,8 @@
-use egui::{Align, Color32, Frame, Layout, RichText, Slider, Stroke, Window};
 use crate::audio::AudioCaptureManager;
 use crate::config::AppConfig;
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
+use egui::{Align, Color32, Frame, Layout, RichText, Slider, Stroke, Window};
 
 pub struct SettingsDialog;
 
@@ -49,11 +49,7 @@ impl SettingsDialog {
                 let active_name = audio_manager.active_device_name.clone();
 
                 egui::ComboBox::from_id_salt("audio_device_combo")
-                    .selected_text(
-                        RichText::new(&active_name)
-                            .color(Color32::WHITE)
-                            .strong(),
-                    )
+                    .selected_text(RichText::new(&active_name).color(Color32::WHITE).strong())
                     .width(ui.available_width() - 4.0)
                     .show_ui(ui, |ui| {
                         for (dev_name, is_loopback) in devices {
@@ -82,8 +78,17 @@ impl SettingsDialog {
                     let sizes = [512, 1024, 2048, 4096];
                     for &sz in &sizes {
                         let is_sel = config.fft_size == sz;
-                        let btn = egui::Button::new(RichText::new(format!("{}", sz)).color(if is_sel { Color32::WHITE } else { with_alpha(theme.text, 160) }))
-                            .fill(if is_sel { with_alpha(theme.primary, 160) } else { with_alpha(theme.surface, 80) })
+                        let btn =
+                            egui::Button::new(RichText::new(format!("{}", sz)).color(if is_sel {
+                                Color32::WHITE
+                            } else {
+                                with_alpha(theme.text, 160)
+                            }))
+                            .fill(if is_sel {
+                                with_alpha(theme.primary, 160)
+                            } else {
+                                with_alpha(theme.surface, 80)
+                            })
                             .rounding(6.0);
                         if ui.add(btn).clicked() {
                             config.fft_size = sz;
@@ -99,9 +104,19 @@ impl SettingsDialog {
                     let rates = [22050, 44100, 48000];
                     for &r in &rates {
                         let is_sel = config.sample_rate == r;
-                        let btn = egui::Button::new(RichText::new(format!("{} Hz", r)).color(if is_sel { Color32::WHITE } else { with_alpha(theme.text, 160) }))
-                            .fill(if is_sel { with_alpha(theme.primary, 160) } else { with_alpha(theme.surface, 80) })
-                            .rounding(6.0);
+                        let btn = egui::Button::new(RichText::new(format!("{} Hz", r)).color(
+                            if is_sel {
+                                Color32::WHITE
+                            } else {
+                                with_alpha(theme.text, 160)
+                            },
+                        ))
+                        .fill(if is_sel {
+                            with_alpha(theme.primary, 160)
+                        } else {
+                            with_alpha(theme.surface, 80)
+                        })
+                        .rounding(6.0);
                         if ui.add(btn).clicked() {
                             config.sample_rate = r;
                             *on_apply = true;
@@ -127,9 +142,19 @@ impl SettingsDialog {
                     let fps_options = [30, 60, 120, 144];
                     for &fps in &fps_options {
                         let is_sel = config.fps_limit == fps;
-                        let btn = egui::Button::new(RichText::new(format!("{} FPS", fps)).color(if is_sel { Color32::WHITE } else { with_alpha(theme.text, 160) }))
-                            .fill(if is_sel { with_alpha(theme.secondary, 160) } else { with_alpha(theme.surface, 80) })
-                            .rounding(6.0);
+                        let btn = egui::Button::new(RichText::new(format!("{} FPS", fps)).color(
+                            if is_sel {
+                                Color32::WHITE
+                            } else {
+                                with_alpha(theme.text, 160)
+                            },
+                        ))
+                        .fill(if is_sel {
+                            with_alpha(theme.secondary, 160)
+                        } else {
+                            with_alpha(theme.surface, 80)
+                        })
+                        .rounding(6.0);
                         if ui.add(btn).clicked() {
                             config.fps_limit = fps;
                         }
@@ -139,7 +164,9 @@ impl SettingsDialog {
                 ui.add_space(6.0);
 
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Background Dimming:").color(with_alpha(theme.text, 200)));
+                    ui.label(
+                        RichText::new("Background Dimming:").color(with_alpha(theme.text, 200)),
+                    );
                     ui.add(Slider::new(&mut config.background_opacity, 0.0..=1.0).step_by(0.05));
                 });
 
@@ -150,9 +177,7 @@ impl SettingsDialog {
                 // Save button
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let save_btn = egui::Button::new(
-                        RichText::new("Done & Apply")
-                            .color(Color32::WHITE)
-                            .strong(),
+                        RichText::new("Done & Apply").color(Color32::WHITE).strong(),
                     )
                     .fill(theme.primary)
                     .rounding(8.0);

@@ -1,7 +1,7 @@
-use egui::{Align, Color32, Frame, Layout, RichText, Slider, Stroke, Window};
 use crate::theme::ThemeManager;
-use crate::visualizers::VisualizerFactory;
 use crate::utils::with_alpha;
+use crate::visualizers::VisualizerFactory;
+use egui::{Align, Color32, Frame, Layout, RichText, Slider, Stroke, Window};
 
 pub struct QuickMenu;
 
@@ -56,7 +56,10 @@ impl QuickMenu {
                     .show_ui(ui, |ui| {
                         for (id, name, desc) in styles {
                             let is_selected = id == current_id;
-                            if ui.selectable_label(is_selected, format!("{} — {}", name, desc)).clicked() {
+                            if ui
+                                .selectable_label(is_selected, format!("{} — {}", name, desc))
+                                .clicked()
+                            {
                                 visualizers.set_by_id(id);
                             }
                         }
@@ -85,12 +88,27 @@ impl QuickMenu {
                         for (idx, theme) in all_themes.iter().enumerate() {
                             let is_selected = theme.id == cur_theme_id;
                             let btn_text = RichText::new(theme.name)
-                                .color(if is_selected { Color32::WHITE } else { with_alpha(theme.text, 180) })
+                                .color(if is_selected {
+                                    Color32::WHITE
+                                } else {
+                                    with_alpha(theme.text, 180)
+                                })
                                 .size(11.0);
 
                             let btn = egui::Button::new(btn_text)
-                                .fill(if is_selected { with_alpha(theme.primary, 160) } else { with_alpha(theme.surface, 100) })
-                                .stroke(Stroke::new(1.0, if is_selected { theme.secondary } else { with_alpha(Color32::WHITE, 15) }))
+                                .fill(if is_selected {
+                                    with_alpha(theme.primary, 160)
+                                } else {
+                                    with_alpha(theme.surface, 100)
+                                })
+                                .stroke(Stroke::new(
+                                    1.0,
+                                    if is_selected {
+                                        theme.secondary
+                                    } else {
+                                        with_alpha(Color32::WHITE, 15)
+                                    },
+                                ))
                                 .rounding(6.0);
 
                             if ui.add(btn).clicked() {
@@ -117,18 +135,35 @@ impl QuickMenu {
                 ui.add_space(4.0);
 
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Gain Sensitivity").color(with_alpha(current_theme.text, 200)).size(12.0));
+                    ui.label(
+                        RichText::new("Gain Sensitivity")
+                            .color(with_alpha(current_theme.text, 200))
+                            .size(12.0),
+                    );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.add(Slider::new(gain, 0.2..=5.0).step_by(0.1).text("x").show_value(true));
+                        ui.add(
+                            Slider::new(gain, 0.2..=5.0)
+                                .step_by(0.1)
+                                .text("x")
+                                .show_value(true),
+                        );
                     });
                 });
 
                 ui.add_space(4.0);
 
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Smoothing Factor").color(with_alpha(current_theme.text, 200)).size(12.0));
+                    ui.label(
+                        RichText::new("Smoothing Factor")
+                            .color(with_alpha(current_theme.text, 200))
+                            .size(12.0),
+                    );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.add(Slider::new(smoothing, 0.0..=0.98).step_by(0.02).show_value(true));
+                        ui.add(
+                            Slider::new(smoothing, 0.0..=0.98)
+                                .step_by(0.02)
+                                .show_value(true),
+                        );
                     });
                 });
 
@@ -139,9 +174,11 @@ impl QuickMenu {
                 // Quick hotkey guide
                 ui.with_layout(Layout::top_down(Align::Center), |ui| {
                     ui.label(
-                        RichText::new("Ctrl+H (HUD) · Ctrl+V (Style) · Ctrl+T (Theme) · F11 (Fullscreen)")
-                            .size(10.0)
-                            .color(with_alpha(Color32::WHITE, 110)),
+                        RichText::new(
+                            "Ctrl+H (HUD) · Ctrl+V (Style) · Ctrl+T (Theme) · F11 (Fullscreen)",
+                        )
+                        .size(10.0)
+                        .color(with_alpha(Color32::WHITE, 110)),
                     );
                 });
                 ui.add_space(2.0);

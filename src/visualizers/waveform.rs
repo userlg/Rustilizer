@@ -1,9 +1,9 @@
-use egui::{Painter, Pos2, Rect, Stroke, Ui, Vec2};
-use rand::Rng;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
-use super::Visualizer;
+use egui::{Painter, Pos2, Rect, Stroke, Ui, Vec2};
+use rand::Rng;
 
 struct Spark {
     pos: Pos2,
@@ -90,7 +90,10 @@ impl Visualizer for WaveformVisualizer {
         for c in 0..=grid_cols {
             let x = start_x + (width / grid_cols as f32) * c as f32;
             painter.line_segment(
-                [Pos2::new(x, center_y - amp_height), Pos2::new(x, center_y + amp_height)],
+                [
+                    Pos2::new(x, center_y - amp_height),
+                    Pos2::new(x, center_y + amp_height),
+                ],
                 Stroke::new(1.0, with_alpha(theme.surface, 50)),
             );
         }
@@ -104,7 +107,10 @@ impl Visualizer for WaveformVisualizer {
 
         // Center zero line
         painter.line_segment(
-            [Pos2::new(start_x, center_y), Pos2::new(start_x + width, center_y)],
+            [
+                Pos2::new(start_x, center_y),
+                Pos2::new(start_x + width, center_y),
+            ],
             Stroke::new(1.0, with_alpha(theme.secondary, 80)),
         );
 
@@ -146,7 +152,10 @@ impl Visualizer for WaveformVisualizer {
         // 2. Horizontal CRT Scanline Laser Sweep
         let scan_x = start_x + self.scanline_phase * width;
         painter.line_segment(
-            [Pos2::new(scan_x, center_y - amp_height), Pos2::new(scan_x, center_y + amp_height)],
+            [
+                Pos2::new(scan_x, center_y - amp_height),
+                Pos2::new(scan_x, center_y + amp_height),
+            ],
             Stroke::new(2.5, with_alpha(theme.accent, 140)),
         );
 

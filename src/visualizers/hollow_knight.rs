@@ -1,10 +1,10 @@
-use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
-use std::f32::consts::PI;
-use rand::Rng;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{with_alpha, lerp};
-use super::Visualizer;
+use crate::utils::{lerp, with_alpha};
+use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
+use rand::Rng;
+use std::f32::consts::PI;
 
 struct Spore {
     pos: Pos2,
@@ -84,14 +84,28 @@ impl Visualizer for HollowKnightVisualizer {
         let rune_radius = (rect.height() * 0.28) * (0.95 + audio.bass * 0.15);
 
         // 1. Rotating Runic Circle
-        painter.circle_stroke(center, rune_radius, Stroke::new(2.0, with_alpha(theme.primary, 140)));
-        painter.circle_stroke(center, rune_radius * 0.82, Stroke::new(1.0, with_alpha(theme.secondary, 100)));
+        painter.circle_stroke(
+            center,
+            rune_radius,
+            Stroke::new(2.0, with_alpha(theme.primary, 140)),
+        );
+        painter.circle_stroke(
+            center,
+            rune_radius * 0.82,
+            Stroke::new(1.0, with_alpha(theme.secondary, 100)),
+        );
 
         let rune_ticks = 16;
         for i in 0..rune_ticks {
             let angle = self.rune_rot + (i as f32 / rune_ticks as f32) * 2.0 * PI;
-            let p1 = Pos2::new(center.x + angle.cos() * (rune_radius - 8.0), center.y + angle.sin() * (rune_radius - 8.0));
-            let p2 = Pos2::new(center.x + angle.cos() * (rune_radius + 8.0), center.y + angle.sin() * (rune_radius + 8.0));
+            let p1 = Pos2::new(
+                center.x + angle.cos() * (rune_radius - 8.0),
+                center.y + angle.sin() * (rune_radius - 8.0),
+            );
+            let p2 = Pos2::new(
+                center.x + angle.cos() * (rune_radius + 8.0),
+                center.y + angle.sin() * (rune_radius + 8.0),
+            );
             painter.line_segment([p1, p2], Stroke::new(1.5, theme.secondary));
         }
 
@@ -137,7 +151,11 @@ impl Visualizer for HollowKnightVisualizer {
             let sx = rect.left() + spore.pos.x * rect.width();
             let sy = rect.top() + spore.pos.y * rect.height();
             let alpha = ((1.0 - spore.life / spore.max_life) * 230.0) as u8;
-            painter.circle_filled(Pos2::new(sx, sy), spore.size, with_alpha(Color32::WHITE, alpha));
+            painter.circle_filled(
+                Pos2::new(sx, sy),
+                spore.size,
+                with_alpha(Color32::WHITE, alpha),
+            );
         }
     }
 }

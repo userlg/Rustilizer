@@ -1,9 +1,9 @@
-use egui::{Painter, Pos2, Rect, Stroke, Ui, Vec2};
-use rand::Rng;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{with_alpha, lerp};
-use super::Visualizer;
+use crate::utils::{lerp, with_alpha};
+use egui::{Painter, Pos2, Rect, Stroke, Ui, Vec2};
+use rand::Rng;
 
 struct Ember {
     pos: Pos2,
@@ -63,7 +63,9 @@ impl Visualizer for SpectrumBarsVisualizer {
                 self.peak_vels[i] = 0.0;
             } else {
                 self.peak_vels[i] += 1.8 * dt;
-                self.peak_caps[i] = (self.peak_caps[i] - self.peak_vels[i] * dt).max(val).max(0.0);
+                self.peak_caps[i] = (self.peak_caps[i] - self.peak_vels[i] * dt)
+                    .max(val)
+                    .max(0.0);
             }
         }
 
@@ -108,7 +110,8 @@ impl Visualizer for SpectrumBarsVisualizer {
         let max_bar_h = rect.height() * 0.72;
 
         let bar_spacing = (total_width / num_bars as f32) * 0.22;
-        let bar_width = ((total_width - bar_spacing * (num_bars - 1) as f32) / num_bars as f32).max(2.0);
+        let bar_width =
+            ((total_width - bar_spacing * (num_bars - 1) as f32) / num_bars as f32).max(2.0);
 
         let segments = 28;
         let seg_gap = 2.0;
@@ -134,7 +137,8 @@ impl Visualizer for SpectrumBarsVisualizer {
             // Draw segmented column
             for s in 0..segments {
                 let seg_y = bottom_y - (s as f32 + 1.0) * (seg_height + seg_gap);
-                let seg_rect = Rect::from_min_size(Pos2::new(x, seg_y), Vec2::new(bar_width, seg_height));
+                let seg_rect =
+                    Rect::from_min_size(Pos2::new(x, seg_y), Vec2::new(bar_width, seg_height));
 
                 if s < active_segments {
                     let seg_t = s as f32 / segments as f32;
@@ -175,7 +179,10 @@ impl Visualizer for SpectrumBarsVisualizer {
 
         // Base glow line
         painter.line_segment(
-            [Pos2::new(start_x, bottom_y + 4.0), Pos2::new(start_x + total_width, bottom_y + 4.0)],
+            [
+                Pos2::new(start_x, bottom_y + 4.0),
+                Pos2::new(start_x + total_width, bottom_y + 4.0),
+            ],
             Stroke::new(2.0, with_alpha(theme.primary, 180)),
         );
     }

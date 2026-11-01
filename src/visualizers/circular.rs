@@ -1,9 +1,9 @@
-use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui};
-use std::f32::consts::PI;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{with_alpha, lerp};
-use super::Visualizer;
+use crate::utils::{lerp, with_alpha};
+use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui};
+use std::f32::consts::PI;
 
 struct Shockwave {
     radius: f32,
@@ -96,12 +96,22 @@ impl Visualizer for CircularVisualizer {
 
         // 3. Inner Tech Calibration Ring
         let ring_r = base_radius * 0.85;
-        painter.circle_stroke(center, ring_r, Stroke::new(1.5, with_alpha(theme.surface, 120)));
+        painter.circle_stroke(
+            center,
+            ring_r,
+            Stroke::new(1.5, with_alpha(theme.surface, 120)),
+        );
         let tick_count = 36;
         for t in 0..tick_count {
             let angle = self.rotation_angle * 0.5 + (t as f32 / tick_count as f32) * 2.0 * PI;
-            let p1 = Pos2::new(center.x + angle.cos() * (ring_r - 4.0), center.y + angle.sin() * (ring_r - 4.0));
-            let p2 = Pos2::new(center.x + angle.cos() * (ring_r + 4.0), center.y + angle.sin() * (ring_r + 4.0));
+            let p1 = Pos2::new(
+                center.x + angle.cos() * (ring_r - 4.0),
+                center.y + angle.sin() * (ring_r - 4.0),
+            );
+            let p2 = Pos2::new(
+                center.x + angle.cos() * (ring_r + 4.0),
+                center.y + angle.sin() * (ring_r + 4.0),
+            );
             painter.line_segment([p1, p2], Stroke::new(1.0, with_alpha(theme.secondary, 150)));
         }
 

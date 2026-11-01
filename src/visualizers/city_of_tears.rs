@@ -1,9 +1,9 @@
-use egui::{Painter, Pos2, Rect, Stroke, Ui};
-use rand::Rng;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
-use super::Visualizer;
+use egui::{Painter, Pos2, Rect, Stroke, Ui};
+use rand::Rng;
 
 struct RainDrop {
     pos: Pos2,
@@ -117,8 +117,14 @@ impl Visualizer for CityOfTearsVisualizer {
             let p_left = Pos2::new(x - spire_w * 0.5, floor_y);
             let p_right = Pos2::new(x + spire_w * 0.5, floor_y);
 
-            painter.line_segment([p_top, p_left], Stroke::new(1.5, with_alpha(theme.surface, 160)));
-            painter.line_segment([p_top, p_right], Stroke::new(1.5, with_alpha(theme.surface, 160)));
+            painter.line_segment(
+                [p_top, p_left],
+                Stroke::new(1.5, with_alpha(theme.surface, 160)),
+            );
+            painter.line_segment(
+                [p_top, p_right],
+                Stroke::new(1.5, with_alpha(theme.surface, 160)),
+            );
         }
 
         // 2. Central Memorial Fountain Streams (Audio Spectrum Water Arcs)
@@ -139,8 +145,16 @@ impl Visualizer for CityOfTearsVisualizer {
             let mut prev = Pos2::new(fountain_x, fountain_y);
             for s in 1..=8 {
                 let t = s as f32 / 8.0;
-                let cur = crate::utils::quadratic_bezier(Pos2::new(fountain_x, fountain_y), p_left_ctrl, p_left_end, t);
-                painter.line_segment([prev, cur], Stroke::new(1.8, with_alpha(theme.secondary, 180)));
+                let cur = crate::utils::quadratic_bezier(
+                    Pos2::new(fountain_x, fountain_y),
+                    p_left_ctrl,
+                    p_left_end,
+                    t,
+                );
+                painter.line_segment(
+                    [prev, cur],
+                    Stroke::new(1.8, with_alpha(theme.secondary, 180)),
+                );
                 prev = cur;
             }
 
@@ -150,8 +164,16 @@ impl Visualizer for CityOfTearsVisualizer {
             prev = Pos2::new(fountain_x, fountain_y);
             for s in 1..=8 {
                 let t = s as f32 / 8.0;
-                let cur = crate::utils::quadratic_bezier(Pos2::new(fountain_x, fountain_y), p_right_ctrl, p_right_end, t);
-                painter.line_segment([prev, cur], Stroke::new(1.8, with_alpha(theme.secondary, 180)));
+                let cur = crate::utils::quadratic_bezier(
+                    Pos2::new(fountain_x, fountain_y),
+                    p_right_ctrl,
+                    p_right_end,
+                    t,
+                );
+                painter.line_segment(
+                    [prev, cur],
+                    Stroke::new(1.8, with_alpha(theme.secondary, 180)),
+                );
                 prev = cur;
             }
         }
@@ -171,12 +193,19 @@ impl Visualizer for CityOfTearsVisualizer {
             let rx = rect.left() + r.pos.x * rect.width();
             let ry = rect.top() + r.pos.y * rect.height();
             let alpha = ((1.0 - r.life / r.max_life) * 180.0) as u8;
-            painter.circle_stroke(Pos2::new(rx, ry), r.radius, Stroke::new(1.0, with_alpha(theme.accent, alpha)));
+            painter.circle_stroke(
+                Pos2::new(rx, ry),
+                r.radius,
+                Stroke::new(1.0, with_alpha(theme.accent, alpha)),
+            );
         }
 
         // Floor line
         painter.line_segment(
-            [Pos2::new(rect.left(), floor_y), Pos2::new(rect.right(), floor_y)],
+            [
+                Pos2::new(rect.left(), floor_y),
+                Pos2::new(rect.right(), floor_y),
+            ],
             Stroke::new(2.0, theme.primary),
         );
     }

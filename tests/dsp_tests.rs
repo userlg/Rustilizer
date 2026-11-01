@@ -43,7 +43,10 @@ fn test_dsp_processor_sine_wave() {
     let metrics = dsp.process(&samples, 0.016, 1.0);
 
     assert_eq!(metrics.spectrum.len(), num_bars);
-    assert!(metrics.bass > 0.0, "Bass energy should be detected for 100Hz sine");
+    assert!(
+        metrics.bass > 0.0,
+        "Bass energy should be detected for 100Hz sine"
+    );
     assert!(metrics.volume > 0.0);
     assert!(metrics.has_sound());
 }
@@ -61,5 +64,8 @@ fn test_dsp_processor_silence() {
     assert_eq!(metrics.spectrum.len(), num_bars);
     assert_eq!(metrics.volume, 0.0);
     assert_eq!(metrics.peak, 0.0);
-    assert!(!metrics.has_sound(), "Silence must not be detected as sound");
+    assert!(
+        !metrics.has_sound(),
+        "Silence must not be detected as sound"
+    );
 }

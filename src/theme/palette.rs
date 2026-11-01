@@ -1,5 +1,5 @@
-use egui::Color32;
 use crate::utils::lerp_color;
+use egui::Color32;
 
 #[derive(Debug, Clone)]
 pub struct ColorTheme {
@@ -31,6 +31,10 @@ impl ColorTheme {
         let idx = (scaled.floor() as usize).min(count - 1);
         let fraction = scaled - idx as f32;
 
-        lerp_color(self.gradient_stops[idx], self.gradient_stops[idx + 1], fraction)
+        lerp_color(
+            self.gradient_stops[idx],
+            self.gradient_stops[idx + 1],
+            fraction,
+        )
     }
 }

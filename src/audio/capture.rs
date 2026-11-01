@@ -1,6 +1,6 @@
-use std::sync::{Arc, Mutex};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{Device, Host, Stream};
+use std::sync::{Arc, Mutex};
 
 pub struct AudioCaptureManager {
     #[allow(dead_code)]
@@ -103,7 +103,9 @@ impl AudioCaptureManager {
         }
 
         if let Some(device) = selected_device {
-            let dev_name = device.name().unwrap_or_else(|_| "Unknown Device".to_string());
+            let dev_name = device
+                .name()
+                .unwrap_or_else(|_| "Unknown Device".to_string());
 
             // On Windows WASAPI loopback: we open default_output_config or default_input_config
             let config_res = if is_loopback_target {
@@ -120,44 +122,36 @@ impl AudioCaptureManager {
                 let err_fn = |err| eprintln!("Audio stream error: {}", err);
 
                 let stream_res = match config.sample_format() {
-                    cpal::SampleFormat::F32 => {
-                        device.build_input_stream(
-                            &config.into(),
-                            move |data: &[f32], _: &cpal::InputCallbackInfo| {
-                                write_samples_to_buffer(data, channels, &buf_arc);
-                            },
-                            err_fn,
-                            None,
-                        )
-                    }
-                    cpal::SampleFormat::I16 => {
-                        device.build_input_stream(
-                            &config.into(),
-                            move |data: &[i16], _: &cpal::InputCallbackInfo| {
-                                let floats: Vec<f32> = data
-                                    .iter()
-                                    .map(|&s| s as f32 / i16::MAX as f32)
-                                    .collect();
-                                write_samples_to_buffer(&floats, channels, &buf_arc);
-                            },
-                            err_fn,
-                            None,
-                        )
-                    }
-                    cpal::SampleFormat::U16 => {
-                        device.build_input_stream(
-                            &config.into(),
-                            move |data: &[u16], _: &cpal::InputCallbackInfo| {
-                                let floats: Vec<f32> = data
-                                    .iter()
-                                    .map(|&s| (s as f32 - 32768.0) / 32768.0)
-                                    .collect();
-                                write_samples_to_buffer(&floats, channels, &buf_arc);
-                            },
-                            err_fn,
-                            None,
-                        )
-                    }
+                    cpal::SampleFormat::F32 => device.build_input_stream(
+                        &config.into(),
+                        move |data: &[f32], _: &cpal::InputCallbackInfo| {
+                            write_samples_to_buffer(data, channels, &buf_arc);
+                        },
+                        err_fn,
+                        None,
+                    ),
+                    cpal::SampleFormat::I16 => device.build_input_stream(
+                        &config.into(),
+                        move |data: &[i16], _: &cpal::InputCallbackInfo| {
+                            let floats: Vec<f32> =
+                                data.iter().map(|&s| s as f32 / i16::MAX as f32).collect();
+                            write_samples_to_buffer(&floats, channels, &buf_arc);
+                        },
+                        err_fn,
+                        None,
+                    ),
+                    cpal::SampleFormat::U16 => device.build_input_stream(
+                        &config.into(),
+                        move |data: &[u16], _: &cpal::InputCallbackInfo| {
+                            let floats: Vec<f32> = data
+                                .iter()
+                                .map(|&s| (s as f32 - 32768.0) / 32768.0)
+                                .collect();
+                            write_samples_to_buffer(&floats, channels, &buf_arc);
+                        },
+                        err_fn,
+                        None,
+                    ),
                     _ => Err(cpal::BuildStreamError::StreamConfigNotSupported),
                 };
 

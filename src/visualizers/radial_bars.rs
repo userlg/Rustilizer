@@ -1,9 +1,9 @@
-use egui::{Painter, Pos2, Rect, Stroke, Ui};
-use std::f32::consts::PI;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{with_alpha, lerp};
-use super::Visualizer;
+use crate::utils::{lerp, with_alpha};
+use egui::{Painter, Pos2, Rect, Stroke, Ui};
+use std::f32::consts::PI;
 
 pub struct RadialBarsVisualizer {
     rotation: f32,

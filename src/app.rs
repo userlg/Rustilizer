@@ -1,10 +1,10 @@
-use std::time::Instant;
-use egui::{CentralPanel, Context, Key, ViewportCommand};
 use crate::audio::{AudioCaptureManager, DspProcessor};
 use crate::config::AppConfig;
 use crate::theme::ThemeManager;
 use crate::ui::{QuickMenu, SettingsDialog, TitleBar};
 use crate::visualizers::VisualizerFactory;
+use egui::{CentralPanel, Context, Key, ViewportCommand};
+use std::time::Instant;
 
 pub struct RustilizerApp {
     config: AppConfig,
@@ -29,12 +29,7 @@ impl RustilizerApp {
             audio_capture.start_capture(Some(dev_name), config.use_loopback);
         }
 
-        let dsp = DspProcessor::new(
-            config.fft_size,
-            config.sample_rate,
-            64,
-            config.smoothing,
-        );
+        let dsp = DspProcessor::new(config.fft_size, config.sample_rate, 64, config.smoothing);
 
         let visualizers = VisualizerFactory::new(&config.visualizer_style);
         let themes = ThemeManager::new(&config.theme);
@@ -84,7 +79,10 @@ impl RustilizerApp {
         // Ctrl+V: Next Visualizer Style
         // Note: egui/winit intercepts Ctrl+V as Event::Paste before generating Key::V
         let is_paste = !wants_keyboard
-            && (input.events.iter().any(|e| matches!(e, egui::Event::Paste(_)))
+            && (input
+                .events
+                .iter()
+                .any(|e| matches!(e, egui::Event::Paste(_)))
                 || (is_ctrl && input.key_pressed(Key::V)));
         if is_paste {
             self.visualizers.next();
@@ -119,7 +117,10 @@ impl RustilizerApp {
 impl eframe::App for RustilizerApp {
     fn update(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         let now = Instant::now();
-        let dt = now.duration_since(self.last_frame_instant).as_secs_f32().min(0.1);
+        let dt = now
+            .duration_since(self.last_frame_instant)
+            .as_secs_f32()
+            .min(0.1);
         self.last_frame_instant = now;
 
         // FPS smoothing

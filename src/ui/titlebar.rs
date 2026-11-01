@@ -1,6 +1,6 @@
-use egui::{Align, Color32, Context, Layout, Rect, RichText, Sense, Stroke, Ui, Vec2};
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
+use egui::{Align, Color32, Context, Layout, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
 pub struct TitleBar;
 
@@ -21,7 +21,8 @@ impl TitleBar {
         );
 
         // Apple Frosted Acrylic Glass Header
-        ui.painter().rect_filled(rect, 0.0, with_alpha(theme.background, 235));
+        ui.painter()
+            .rect_filled(rect, 0.0, with_alpha(theme.background, 235));
         // Subtle 1px bottom border
         ui.painter().line_segment(
             [rect.left_bottom(), rect.right_bottom()],
@@ -45,7 +46,8 @@ impl TitleBar {
                 } else {
                     Color32::from_rgb(235, 85, 76)
                 };
-                ui.painter().circle_filled(close_pos, btn_radius, close_color);
+                ui.painter()
+                    .circle_filled(close_pos, btn_radius, close_color);
                 if close_resp.clicked() {
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
                 }
@@ -101,8 +103,13 @@ impl TitleBar {
                 // FPS Pill Badge
                 ui.add_space(8.0);
                 let fps_rect = Rect::from_min_size(ui.cursor().min, Vec2::new(52.0, 18.0));
-                ui.painter().rect_filled(fps_rect, 9.0, with_alpha(theme.surface, 120));
-                ui.painter().rect_stroke(fps_rect, 9.0, Stroke::new(1.0, with_alpha(Color32::WHITE, 25)));
+                ui.painter()
+                    .rect_filled(fps_rect, 9.0, with_alpha(theme.surface, 120));
+                ui.painter().rect_stroke(
+                    fps_rect,
+                    9.0,
+                    Stroke::new(1.0, with_alpha(Color32::WHITE, 25)),
+                );
                 ui.painter().text(
                     fps_rect.center(),
                     egui::Align2::CENTER_CENTER,
@@ -115,7 +122,10 @@ impl TitleBar {
                 // Drag window area
                 let drag_space = ui.available_width() - 200.0;
                 if drag_space > 0.0 {
-                    let drag_rect = Rect::from_min_size(ui.cursor().min, Vec2::new(drag_space, titlebar_height));
+                    let drag_rect = Rect::from_min_size(
+                        ui.cursor().min,
+                        Vec2::new(drag_space, titlebar_height),
+                    );
                     let resp = ui.allocate_rect(drag_rect, Sense::drag());
                     if resp.dragged() {
                         ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
@@ -127,11 +137,17 @@ impl TitleBar {
                     ui.add_space(14.0);
 
                     // Settings Button Pill
-                    let settings_btn = ui.button(
-                        RichText::new("⚙ Preferences")
-                            .color(if *on_open_settings { theme.secondary } else { Color32::from_rgb(230, 230, 235) })
-                            .size(11.5),
-                    ).on_hover_text("Open Settings & Audio Device Selection (Ctrl+,)");
+                    let settings_btn = ui
+                        .button(
+                            RichText::new("⚙ Preferences")
+                                .color(if *on_open_settings {
+                                    theme.secondary
+                                } else {
+                                    Color32::from_rgb(230, 230, 235)
+                                })
+                                .size(11.5),
+                        )
+                        .on_hover_text("Open Settings & Audio Device Selection (Ctrl+,)");
                     if settings_btn.clicked() {
                         *on_open_settings = !*on_open_settings;
                     }
@@ -139,11 +155,17 @@ impl TitleBar {
                     ui.add_space(6.0);
 
                     // Controls Button Pill
-                    let controls_btn = ui.button(
-                        RichText::new("🎛 Controls")
-                            .color(if *on_toggle_controls { theme.secondary } else { Color32::from_rgb(230, 230, 235) })
-                            .size(11.5),
-                    ).on_hover_text("Toggle Quick Controls HUD (Ctrl+H)");
+                    let controls_btn = ui
+                        .button(
+                            RichText::new("🎛 Controls")
+                                .color(if *on_toggle_controls {
+                                    theme.secondary
+                                } else {
+                                    Color32::from_rgb(230, 230, 235)
+                                })
+                                .size(11.5),
+                        )
+                        .on_hover_text("Toggle Quick Controls HUD (Ctrl+H)");
                     if controls_btn.clicked() {
                         *on_toggle_controls = !*on_toggle_controls;
                     }

@@ -1,9 +1,9 @@
-use egui::{Color32, FontId, Painter, Pos2, Rect, Stroke, Ui};
-use rand::Rng;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
-use super::Visualizer;
+use egui::{Color32, FontId, Painter, Pos2, Rect, Stroke, Ui};
+use rand::Rng;
 
 struct Column {
     x_norm: f32,
@@ -20,7 +20,9 @@ pub struct MatrixRainVisualizer {
 
 impl MatrixRainVisualizer {
     pub fn new() -> Self {
-        let glyph_set: Vec<char> = "0123456789ABCDEFｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ".chars().collect();
+        let glyph_set: Vec<char> = "0123456789ABCDEFｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ"
+            .chars()
+            .collect();
         let mut rng = rand::thread_rng();
 
         let num_cols = 48;
@@ -109,17 +111,65 @@ impl Visualizer for MatrixRainVisualizer {
         let hud_size = 28.0;
         let hud_stroke = Stroke::new(2.0, theme.accent);
         // Top-Left
-        painter.line_segment([rect.left_top(), Pos2::new(rect.left() + hud_size, rect.top())], hud_stroke);
-        painter.line_segment([rect.left_top(), Pos2::new(rect.left(), rect.top() + hud_size)], hud_stroke);
+        painter.line_segment(
+            [
+                rect.left_top(),
+                Pos2::new(rect.left() + hud_size, rect.top()),
+            ],
+            hud_stroke,
+        );
+        painter.line_segment(
+            [
+                rect.left_top(),
+                Pos2::new(rect.left(), rect.top() + hud_size),
+            ],
+            hud_stroke,
+        );
         // Top-Right
-        painter.line_segment([rect.right_top(), Pos2::new(rect.right() - hud_size, rect.top())], hud_stroke);
-        painter.line_segment([rect.right_top(), Pos2::new(rect.right(), rect.top() + hud_size)], hud_stroke);
+        painter.line_segment(
+            [
+                rect.right_top(),
+                Pos2::new(rect.right() - hud_size, rect.top()),
+            ],
+            hud_stroke,
+        );
+        painter.line_segment(
+            [
+                rect.right_top(),
+                Pos2::new(rect.right(), rect.top() + hud_size),
+            ],
+            hud_stroke,
+        );
         // Bottom-Left
-        painter.line_segment([rect.left_bottom(), Pos2::new(rect.left() + hud_size, rect.bottom())], hud_stroke);
-        painter.line_segment([rect.left_bottom(), Pos2::new(rect.left(), rect.bottom() - hud_size)], hud_stroke);
+        painter.line_segment(
+            [
+                rect.left_bottom(),
+                Pos2::new(rect.left() + hud_size, rect.bottom()),
+            ],
+            hud_stroke,
+        );
+        painter.line_segment(
+            [
+                rect.left_bottom(),
+                Pos2::new(rect.left(), rect.bottom() - hud_size),
+            ],
+            hud_stroke,
+        );
         // Bottom-Right
-        painter.line_segment([rect.right_bottom(), Pos2::new(rect.right() - hud_size, rect.bottom())], hud_stroke);
-        painter.line_segment([rect.right_bottom(), Pos2::new(rect.right(), rect.bottom() - hud_size)], hud_stroke);
+        painter.line_segment(
+            [
+                rect.right_bottom(),
+                Pos2::new(rect.right() - hud_size, rect.bottom()),
+            ],
+            hud_stroke,
+        );
+        painter.line_segment(
+            [
+                rect.right_bottom(),
+                Pos2::new(rect.right(), rect.bottom() - hud_size),
+            ],
+            hud_stroke,
+        );
 
         // Render Matrix columns
         for col in &self.columns {
@@ -132,11 +182,23 @@ impl Visualizer for MatrixRainVisualizer {
 
                     if c_idx == 0 {
                         // Glowing white lead character
-                        painter.text(pos, egui::Align2::CENTER_CENTER, ch.to_string(), font_id.clone(), Color32::WHITE);
+                        painter.text(
+                            pos,
+                            egui::Align2::CENTER_CENTER,
+                            ch.to_string(),
+                            font_id.clone(),
+                            Color32::WHITE,
+                        );
                     } else {
                         let fade = 1.0 - (c_idx as f32 / col.length as f32);
                         let color = with_alpha(theme.primary, (fade * 220.0) as u8);
-                        painter.text(pos, egui::Align2::CENTER_CENTER, ch.to_string(), font_id.clone(), color);
+                        painter.text(
+                            pos,
+                            egui::Align2::CENTER_CENTER,
+                            ch.to_string(),
+                            font_id.clone(),
+                            color,
+                        );
                     }
                 }
             }

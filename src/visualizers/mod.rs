@@ -1,21 +1,21 @@
-pub mod spectrum_bars;
-pub mod waveform;
-pub mod circular;
-pub mod synthwave_grid;
-pub mod particles;
-pub mod matrix_rain;
-pub mod fire_storm;
-pub mod hollow_knight;
-pub mod city_of_tears;
-pub mod silksong;
-pub mod oscilloscope;
-pub mod radial_bars;
-pub mod frequency_rings;
 pub mod audio_waves;
+pub mod circular;
+pub mod city_of_tears;
+pub mod fire_storm;
+pub mod frequency_rings;
+pub mod hollow_knight;
+pub mod matrix_rain;
+pub mod oscilloscope;
+pub mod particles;
+pub mod radial_bars;
+pub mod silksong;
+pub mod spectrum_bars;
+pub mod synthwave_grid;
+pub mod waveform;
 
-use egui::{Painter, Rect, Ui};
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
+use egui::{Painter, Rect, Ui};
 
 pub trait Visualizer: Send + Sync {
     fn id(&self) -> &'static str;

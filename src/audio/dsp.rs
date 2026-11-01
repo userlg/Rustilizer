@@ -1,7 +1,7 @@
-use std::sync::Arc;
-use rustfft::{Fft, FftPlanner, num_complex::Complex};
 use crate::audio::filter::CavaFilter;
 use crate::audio::metrics::AudioMetrics;
+use rustfft::{num_complex::Complex, Fft, FftPlanner};
+use std::sync::Arc;
 
 pub struct DspProcessor {
     fft_size: usize,
@@ -52,12 +52,7 @@ impl DspProcessor {
     }
 
     /// Process time-domain raw audio samples and produce full AudioMetrics
-    pub fn process(
-        &mut self,
-        samples: &[f32],
-        dt: f32,
-        gain: f32,
-    ) -> AudioMetrics {
+    pub fn process(&mut self, samples: &[f32], dt: f32, gain: f32) -> AudioMetrics {
         if samples.is_empty() {
             return AudioMetrics::default();
         }
@@ -89,7 +84,8 @@ impl DspProcessor {
         }
 
         // 3. Execute in-place FFT
-        self.fft.process_with_scratch(&mut self.fft_buffer, &mut self.scratch_buffer);
+        self.fft
+            .process_with_scratch(&mut self.fft_buffer, &mut self.scratch_buffer);
 
         // 4. Calculate FFT magnitude spectrum (first half: 0 to Nyquist)
         let num_fft_bins = self.fft_size / 2;
@@ -111,11 +107,15 @@ impl DspProcessor {
         let log_max = max_freq.ln();
 
         for bar_idx in 0..self.num_bars {
-            let f_low = (log_min + (log_max - log_min) * (bar_idx as f32 / self.num_bars as f32)).exp();
-            let f_high = (log_min + (log_max - log_min) * ((bar_idx + 1) as f32 / self.num_bars as f32)).exp();
+            let f_low =
+                (log_min + (log_max - log_min) * (bar_idx as f32 / self.num_bars as f32)).exp();
+            let f_high = (log_min
+                + (log_max - log_min) * ((bar_idx + 1) as f32 / self.num_bars as f32))
+                .exp();
 
             let bin_low = ((f_low / nyquist) * num_fft_bins as f32).floor() as usize;
-            let bin_high = (((f_high / nyquist) * num_fft_bins as f32).ceil() as usize).max(bin_low + 1);
+            let bin_high =
+                (((f_high / nyquist) * num_fft_bins as f32).ceil() as usize).max(bin_low + 1);
 
             let mut sum = 0.0;
             let mut count = 0;
@@ -139,7 +139,8 @@ impl DspProcessor {
         let mid_end_idx = (self.num_bars as f32 * 0.65).round() as usize;
 
         let bass_slice = &smoothed_spectrum[0..bass_end_idx.min(self.num_bars)];
-        let mid_slice = &smoothed_spectrum[bass_end_idx.min(self.num_bars)..mid_end_idx.min(self.num_bars)];
+        let mid_slice =
+            &smoothed_spectrum[bass_end_idx.min(self.num_bars)..mid_end_idx.min(self.num_bars)];
         let treble_slice = &smoothed_spectrum[mid_end_idx.min(self.num_bars)..];
 
         let bass = if !bass_slice.is_empty() {

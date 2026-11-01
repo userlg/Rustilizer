@@ -1,9 +1,9 @@
-use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
-use rand::Rng;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{with_alpha, lerp};
-use super::Visualizer;
+use crate::utils::{lerp, with_alpha};
+use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
+use rand::Rng;
 
 struct Particle {
     pos: Pos2,
@@ -99,10 +99,22 @@ impl Visualizer for ParticleCosmosVisualizer {
             p.pos += (p.vel * dt) * 0.001;
 
             // Screen wrap
-            if p.pos.x < 0.0 { p.pos.x = 1.0; p.history.clear(); }
-            if p.pos.x > 1.0 { p.pos.x = 0.0; p.history.clear(); }
-            if p.pos.y < 0.0 { p.pos.y = 1.0; p.history.clear(); }
-            if p.pos.y > 1.0 { p.pos.y = 0.0; p.history.clear(); }
+            if p.pos.x < 0.0 {
+                p.pos.x = 1.0;
+                p.history.clear();
+            }
+            if p.pos.x > 1.0 {
+                p.pos.x = 0.0;
+                p.history.clear();
+            }
+            if p.pos.y < 0.0 {
+                p.pos.y = 1.0;
+                p.history.clear();
+            }
+            if p.pos.y > 1.0 {
+                p.pos.y = 0.0;
+                p.history.clear();
+            }
 
             // Random subtle jitter
             if rng.gen_bool(0.05) {
@@ -139,10 +151,22 @@ impl Visualizer for ParticleCosmosVisualizer {
             // Draw trail
             if p.history.len() > 1 {
                 for i in 0..p.history.len() - 1 {
-                    let h1 = Pos2::new(rect.left() + p.history[i].x * rect.width(), rect.top() + p.history[i].y * rect.height());
-                    let h2 = Pos2::new(rect.left() + p.history[i + 1].x * rect.width(), rect.top() + p.history[i + 1].y * rect.height());
+                    let h1 = Pos2::new(
+                        rect.left() + p.history[i].x * rect.width(),
+                        rect.top() + p.history[i].y * rect.height(),
+                    );
+                    let h2 = Pos2::new(
+                        rect.left() + p.history[i + 1].x * rect.width(),
+                        rect.top() + p.history[i + 1].y * rect.height(),
+                    );
                     let trail_alpha = (i as f32 / p.history.len() as f32 * 140.0) as u8;
-                    painter.line_segment([h1, h2], Stroke::new(lerp(0.5, p.size, i as f32 / p.history.len() as f32), with_alpha(color, trail_alpha)));
+                    painter.line_segment(
+                        [h1, h2],
+                        Stroke::new(
+                            lerp(0.5, p.size, i as f32 / p.history.len() as f32),
+                            with_alpha(color, trail_alpha),
+                        ),
+                    );
                 }
             }
 

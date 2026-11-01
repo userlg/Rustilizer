@@ -1,8 +1,8 @@
-use egui::{Painter, Pos2, Rect, Stroke, Ui};
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
-use super::Visualizer;
+use egui::{Painter, Pos2, Rect, Stroke, Ui};
 
 pub struct OscilloscopeVisualizer {
     phase_offset: f32,
@@ -49,16 +49,30 @@ impl Visualizer for OscilloscopeVisualizer {
         let scope_r = (rect.width().min(rect.height()) * 0.38).max(50.0);
 
         // 1. Circular CRT Bezel & Crosshairs
-        painter.circle_stroke(center, scope_r, Stroke::new(2.0, with_alpha(theme.surface, 180)));
-        painter.circle_stroke(center, scope_r * 0.5, Stroke::new(1.0, with_alpha(theme.surface, 80)));
+        painter.circle_stroke(
+            center,
+            scope_r,
+            Stroke::new(2.0, with_alpha(theme.surface, 180)),
+        );
+        painter.circle_stroke(
+            center,
+            scope_r * 0.5,
+            Stroke::new(1.0, with_alpha(theme.surface, 80)),
+        );
 
         // Crosshair axes
         painter.line_segment(
-            [Pos2::new(center.x - scope_r, center.y), Pos2::new(center.x + scope_r, center.y)],
+            [
+                Pos2::new(center.x - scope_r, center.y),
+                Pos2::new(center.x + scope_r, center.y),
+            ],
             Stroke::new(1.0, with_alpha(theme.surface, 120)),
         );
         painter.line_segment(
-            [Pos2::new(center.x, center.y - scope_r), Pos2::new(center.x, center.y + scope_r)],
+            [
+                Pos2::new(center.x, center.y - scope_r),
+                Pos2::new(center.x, center.y + scope_r),
+            ],
             Stroke::new(1.0, with_alpha(theme.surface, 120)),
         );
 
@@ -90,7 +104,10 @@ impl Visualizer for OscilloscopeVisualizer {
             let t = i as f32 / points.len() as f32;
             let col = theme.sample_gradient(t);
             // Outer glow
-            painter.line_segment([points[i], points[i + 1]], Stroke::new(4.0, with_alpha(col, 60)));
+            painter.line_segment(
+                [points[i], points[i + 1]],
+                Stroke::new(4.0, with_alpha(col, 60)),
+            );
             // Core beam
             painter.line_segment([points[i], points[i + 1]], Stroke::new(1.8, col));
         }

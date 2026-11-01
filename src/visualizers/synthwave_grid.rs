@@ -1,9 +1,9 @@
-use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui};
-use rand::Rng;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
-use crate::utils::{with_alpha, lerp};
-use super::Visualizer;
+use crate::utils::{lerp, with_alpha};
+use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui};
+use rand::Rng;
 
 struct Star {
     pos: Pos2,
@@ -92,7 +92,9 @@ impl Visualizer for SynthwaveGridVisualizer {
             let t = (s as f32 + 1.0) / (slit_count as f32 + 1.0);
             let slit_y = sun_center.y + (t * sun_radius);
             let slit_thickness = 1.5 + t * 4.0;
-            let dx = (sun_radius.powi(2) - (slit_y - sun_center.y).powi(2)).max(0.0).sqrt();
+            let dx = (sun_radius.powi(2) - (slit_y - sun_center.y).powi(2))
+                .max(0.0)
+                .sqrt();
             if dx > 0.0 {
                 let slit_rect = Rect::from_min_max(
                     Pos2::new(sun_center.x - dx, slit_y - slit_thickness * 0.5),
@@ -131,14 +133,18 @@ impl Visualizer for SynthwaveGridVisualizer {
 
         // 4. Horizon line
         painter.line_segment(
-            [Pos2::new(rect.left(), horizon_y), Pos2::new(rect.right(), horizon_y)],
+            [
+                Pos2::new(rect.left(), horizon_y),
+                Pos2::new(rect.right(), horizon_y),
+            ],
             Stroke::new(3.0, theme.accent),
         );
 
         // 5. 3D Perspective Grid
         let grid_depth_lines = 16;
         for i in 0..grid_depth_lines {
-            let raw_z = (i as f32 / grid_depth_lines as f32) + self.scroll_z * (1.0 / grid_depth_lines as f32);
+            let raw_z = (i as f32 / grid_depth_lines as f32)
+                + self.scroll_z * (1.0 / grid_depth_lines as f32);
             let z = raw_z % 1.0;
             let y = horizon_y + (z.powf(2.5)) * (rect.bottom() - horizon_y);
 
@@ -147,7 +153,10 @@ impl Visualizer for SynthwaveGridVisualizer {
             let line_w = rect.width() * width_scale * 1.2;
 
             painter.line_segment(
-                [Pos2::new(vanishing_x - line_w * 0.5, y), Pos2::new(vanishing_x + line_w * 0.5, y)],
+                [
+                    Pos2::new(vanishing_x - line_w * 0.5, y),
+                    Pos2::new(vanishing_x + line_w * 0.5, y),
+                ],
                 Stroke::new(lerp(1.0, 3.0, z), with_alpha(theme.primary, alpha)),
             );
         }
@@ -158,7 +167,10 @@ impl Visualizer for SynthwaveGridVisualizer {
             let t = i as f32 / num_long as f32;
             let bottom_x = rect.left() - rect.width() * 0.2 + t * (rect.width() * 1.4);
             painter.line_segment(
-                [Pos2::new(vanishing_x, horizon_y), Pos2::new(bottom_x, rect.bottom())],
+                [
+                    Pos2::new(vanishing_x, horizon_y),
+                    Pos2::new(bottom_x, rect.bottom()),
+                ],
                 Stroke::new(1.8, with_alpha(theme.secondary, 150)),
             );
         }

@@ -1,10 +1,10 @@
-use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
-use std::f32::consts::PI;
-use rand::Rng;
+use super::Visualizer;
 use crate::audio::AudioMetrics;
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
-use super::Visualizer;
+use egui::{Color32, Painter, Pos2, Rect, Stroke, Ui, Vec2};
+use rand::Rng;
+use std::f32::consts::PI;
 
 struct SilkParticle {
     pos: Pos2,
@@ -97,7 +97,10 @@ impl Visualizer for SilksongVisualizer {
                 let x = rect.left() + t * rect.width();
                 let wave = (self.thread_phase + t * 4.0 * PI).sin() * (t * PI).sin() * vib_amp;
                 let cur = Pos2::new(x, y + wave);
-                painter.line_segment([prev, cur], Stroke::new(1.4, with_alpha(theme.primary, 150)));
+                painter.line_segment(
+                    [prev, cur],
+                    Stroke::new(1.4, with_alpha(theme.primary, 150)),
+                );
                 prev = cur;
             }
         }
@@ -113,7 +116,10 @@ impl Visualizer for SilksongVisualizer {
         );
 
         // Suspension thread
-        painter.line_segment([anchor, tip], Stroke::new(1.5, with_alpha(Color32::WHITE, 180)));
+        painter.line_segment(
+            [anchor, tip],
+            Stroke::new(1.5, with_alpha(Color32::WHITE, 180)),
+        );
 
         // Needle body (Diamond / Tapered Blade)
         let perp = Vec2::new(-angle.cos(), angle.sin()) * 6.0;
