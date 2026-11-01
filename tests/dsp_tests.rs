@@ -45,4 +45,21 @@ fn test_dsp_processor_sine_wave() {
     assert_eq!(metrics.spectrum.len(), num_bars);
     assert!(metrics.bass > 0.0, "Bass energy should be detected for 100Hz sine");
     assert!(metrics.volume > 0.0);
+    assert!(metrics.has_sound());
+}
+
+#[test]
+fn test_dsp_processor_silence() {
+    let sample_rate = 44100;
+    let fft_size = 1024;
+    let num_bars = 32;
+    let mut dsp = DspProcessor::new(fft_size, sample_rate, num_bars, 0.8);
+
+    let silence_samples = vec![0.0f32; fft_size];
+    let metrics = dsp.process(&silence_samples, 0.016, 1.0);
+
+    assert_eq!(metrics.spectrum.len(), num_bars);
+    assert_eq!(metrics.volume, 0.0);
+    assert_eq!(metrics.peak, 0.0);
+    assert!(!metrics.has_sound(), "Silence must not be detected as sound");
 }

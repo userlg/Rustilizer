@@ -10,7 +10,6 @@ pub struct AudioCaptureManager {
     pub sample_rate: u32,
     pub active_device_name: String,
     pub is_loopback: bool,
-    synthetic_phase: f32,
 }
 
 impl AudioCaptureManager {
@@ -25,7 +24,6 @@ impl AudioCaptureManager {
             sample_rate: 48000,
             active_device_name: "Initializing...".to_string(),
             is_loopback: true,
-            synthetic_phase: 0.0,
         };
 
         manager.start_capture(None, true);
@@ -177,34 +175,16 @@ impl AudioCaptureManager {
             }
         }
 
-        self.active_device_name = "Synthesizer Fallback (No Device)".to_string();
+        self.active_device_name = "No Device Connected".to_string();
     }
 
-    /// Read latest samples. If silence is detected or no device is connected,
-    /// synthesizes smooth demo harmonics.
-    pub fn read_latest_samples(&mut self, dt: f32) -> Vec<f32> {
-        let mut buffer = if let Ok(guard) = self.sample_buffer.lock() {
+    /// Read latest samples directly from the audio capture buffer.
+    pub fn read_latest_samples(&mut self, _dt: f32) -> Vec<f32> {
+        if let Ok(guard) = self.sample_buffer.lock() {
             guard.clone()
         } else {
             vec![0.0; 2048]
-        };
-
-        // Check if real audio is silent
-        let max_val = buffer.iter().cloned().fold(0.0f32, |m, v| m.max(v.abs()));
-        if max_val < 0.0005 {
-            // Procedural synthesizer fallback generator
-            self.synthetic_phase += dt * 2.0 * std::f32::consts::PI;
-            let len = buffer.len();
-            for i in 0..len {
-                let t = (i as f32 / len as f32) * 4.0 * std::f32::consts::PI + self.synthetic_phase;
-                let bass_kick = ((self.synthetic_phase * 1.5).sin().powi(4) * 0.7) * (t * 2.0).sin();
-                let mid_synth = (t * 5.5).sin() * 0.3 * (self.synthetic_phase * 0.5).sin().abs();
-                let high_sparkle = (t * 14.0).sin() * 0.15 * (self.synthetic_phase * 2.0).cos().abs();
-                buffer[i] = (bass_kick + mid_synth + high_sparkle) * 0.6;
-            }
         }
-
-        buffer
     }
 }
 

@@ -48,17 +48,19 @@ impl Visualizer for SilksongVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
-        self.needle_sway += (1.5 + audio.bass * 3.0) * dt;
-        self.thread_phase += dt * 6.0;
+        if audio.has_sound() {
+            self.needle_sway += (1.5 + audio.bass * 3.0) * dt;
+            self.thread_phase += dt * 6.0;
 
-        let mut rng = rand::thread_rng();
-        if self.particles.len() < 40 && rng.gen_bool(0.12) {
-            self.particles.push(SilkParticle {
-                pos: Pos2::new(rng.gen_range(0.2..0.8), rng.gen_range(0.2..0.8)),
-                vel: Vec2::new(rng.gen_range(-0.04..0.04), rng.gen_range(-0.06..-0.01)),
-                life: 0.0,
-                max_life: rng.gen_range(1.2..2.5),
-            });
+            let mut rng = rand::thread_rng();
+            if self.particles.len() < 40 && rng.gen_bool(0.12) {
+                self.particles.push(SilkParticle {
+                    pos: Pos2::new(rng.gen_range(0.2..0.8), rng.gen_range(0.2..0.8)),
+                    vel: Vec2::new(rng.gen_range(-0.04..0.04), rng.gen_range(-0.06..-0.01)),
+                    life: 0.0,
+                    max_life: rng.gen_range(1.2..2.5),
+                });
+            }
         }
 
         self.particles.retain_mut(|p| {

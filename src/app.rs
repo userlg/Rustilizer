@@ -1,5 +1,5 @@
 use std::time::Instant;
-use egui::{CentralPanel, Context, Key, Modifiers, ViewportCommand};
+use egui::{CentralPanel, Context, Key, ViewportCommand};
 use crate::audio::{AudioCaptureManager, DspProcessor};
 use crate::config::AppConfig;
 use crate::theme::ThemeManager;
@@ -56,9 +56,17 @@ impl RustilizerApp {
 
     fn handle_shortcuts(&mut self, ctx: &Context) {
         let input = ctx.input(|i| i.clone());
+        let wants_keyboard = ctx.wants_keyboard_input();
+        let is_ctrl = (input.modifiers.ctrl || input.modifiers.command)
+            && !input.modifiers.alt
+            && !input.modifiers.shift;
 
         // Ctrl+X: Exit / Close application immediately
-        if input.modifiers.matches_exact(Modifiers::CTRL) && input.key_pressed(Key::X) {
+        // Note: egui/winit intercepts Ctrl+X as Event::Cut before generating Key::X
+        let is_cut = !wants_keyboard
+            && (input.events.iter().any(|e| matches!(e, egui::Event::Cut))
+                || (is_ctrl && input.key_pressed(Key::X)));
+        if is_cut {
             ctx.send_viewport_cmd(ViewportCommand::Close);
         }
 
@@ -69,24 +77,28 @@ impl RustilizerApp {
         }
 
         // Ctrl+H: Toggle Controls HUD (Open if closed, close if open)
-        if input.modifiers.matches_exact(Modifiers::CTRL) && input.key_pressed(Key::H) {
+        if is_ctrl && input.key_pressed(Key::H) {
             self.show_controls = !self.show_controls;
         }
 
         // Ctrl+V: Next Visualizer Style
-        if input.modifiers.matches_exact(Modifiers::CTRL) && input.key_pressed(Key::V) {
+        // Note: egui/winit intercepts Ctrl+V as Event::Paste before generating Key::V
+        let is_paste = !wants_keyboard
+            && (input.events.iter().any(|e| matches!(e, egui::Event::Paste(_)))
+                || (is_ctrl && input.key_pressed(Key::V)));
+        if is_paste {
             self.visualizers.next();
             self.config.visualizer_style = self.visualizers.current_id().to_string();
         }
 
         // Ctrl+T: Next Color Theme
-        if input.modifiers.matches_exact(Modifiers::CTRL) && input.key_pressed(Key::T) {
+        if is_ctrl && input.key_pressed(Key::T) {
             self.themes.next();
             self.config.theme = self.themes.current_id().to_string();
         }
 
         // Ctrl+,: Settings Preferences Modal
-        if input.modifiers.matches_exact(Modifiers::CTRL) && input.key_pressed(Key::Comma) {
+        if is_ctrl && input.key_pressed(Key::Comma) {
             self.show_settings = !self.show_settings;
         }
 

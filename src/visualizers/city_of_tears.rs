@@ -60,6 +60,17 @@ impl Visualizer for CityOfTearsVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
+        self.ripples.retain_mut(|r| {
+            r.life += dt;
+            let prog = r.life / r.max_life;
+            r.radius = 2.0 + prog * (r.max_radius - 2.0);
+            r.life < r.max_life
+        });
+
+        if !audio.has_sound() {
+            return;
+        }
+
         let mut rng = rand::thread_rng();
         let floor_y = 0.88;
 
@@ -82,13 +93,6 @@ impl Visualizer for CityOfTearsVisualizer {
                 drop.pos.x = rng.gen_range(0.0..1.0);
             }
         }
-
-        self.ripples.retain_mut(|r| {
-            r.life += dt;
-            let prog = r.life / r.max_life;
-            r.radius = 2.0 + prog * (r.max_radius - 2.0);
-            r.life < r.max_life
-        });
     }
 
     fn render(

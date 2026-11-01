@@ -33,7 +33,9 @@ impl Visualizer for RadialBarsVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
-        self.rotation = (self.rotation + (0.3 + audio.bass * 0.6) * dt) % (2.0 * PI);
+        if audio.has_sound() {
+            self.rotation = (self.rotation + (0.3 + audio.bass * 0.6) * dt) % (2.0 * PI);
+        }
     }
 
     fn render(

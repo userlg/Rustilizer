@@ -32,7 +32,9 @@ impl Visualizer for OscilloscopeVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
-        self.phase_offset += (0.5 + audio.bass * 1.5) * dt;
+        if audio.has_sound() {
+            self.phase_offset += (0.5 + audio.bass * 1.5) * dt;
+        }
     }
 
     fn render(

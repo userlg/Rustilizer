@@ -49,18 +49,20 @@ impl Visualizer for HollowKnightVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
-        self.rune_rot = (self.rune_rot + (0.2 + audio.bass * 0.5) * dt) % (2.0 * PI);
-        self.tendril_phase += dt * 3.0;
+        if audio.has_sound() {
+            self.rune_rot = (self.rune_rot + (0.2 + audio.bass * 0.5) * dt) % (2.0 * PI);
+            self.tendril_phase += dt * 3.0;
 
-        let mut rng = rand::thread_rng();
-        if self.spores.len() < 50 && rng.gen_bool(0.1) {
-            self.spores.push(Spore {
-                pos: Pos2::new(rng.gen_range(0.2..0.8), rng.gen_range(0.6..0.95)),
-                vel: Vec2::new(rng.gen_range(-0.03..0.03), rng.gen_range(-0.15..-0.05)),
-                life: 0.0,
-                max_life: rng.gen_range(1.5..3.0),
-                size: rng.gen_range(1.5..3.5),
-            });
+            let mut rng = rand::thread_rng();
+            if self.spores.len() < 50 && rng.gen_bool(0.1) {
+                self.spores.push(Spore {
+                    pos: Pos2::new(rng.gen_range(0.2..0.8), rng.gen_range(0.6..0.95)),
+                    vel: Vec2::new(rng.gen_range(-0.03..0.03), rng.gen_range(-0.15..-0.05)),
+                    life: 0.0,
+                    max_life: rng.gen_range(1.5..3.0),
+                    size: rng.gen_range(1.5..3.5),
+                });
+            }
         }
 
         self.spores.retain_mut(|s| {

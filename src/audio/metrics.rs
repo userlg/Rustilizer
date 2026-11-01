@@ -22,6 +22,14 @@ pub struct AudioMetrics {
     pub current_gain: f32,
 }
 
+impl AudioMetrics {
+    /// Returns true if there is actual audible sound playing (above the silence noise floor).
+    #[inline]
+    pub fn has_sound(&self) -> bool {
+        self.volume > 0.002 || self.peak > 0.005
+    }
+}
+
 impl Default for AudioMetrics {
     fn default() -> Self {
         Self {

@@ -52,8 +52,10 @@ impl Visualizer for SynthwaveGridVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
-        let speed = 0.45 + audio.bass * 0.6;
-        self.scroll_z = (self.scroll_z + speed * dt) % 1.0;
+        if audio.has_sound() {
+            let speed = 0.45 + audio.bass * 0.6;
+            self.scroll_z = (self.scroll_z + speed * dt) % 1.0;
+        }
     }
 
     fn render(

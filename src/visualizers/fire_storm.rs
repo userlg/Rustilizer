@@ -48,7 +48,7 @@ impl Visualizer for FireStormVisualizer {
 
         // Spawn flame particles across spectrum bars
         let num_bars = audio.spectrum.len();
-        if num_bars > 0 && self.particles.len() < 220 {
+        if audio.has_sound() && num_bars > 0 && self.particles.len() < 220 {
             for (i, &val) in audio.spectrum.iter().enumerate() {
                 if val > 0.1 && rng.gen_bool(0.25) {
                     let norm_x = i as f32 / num_bars as f32;

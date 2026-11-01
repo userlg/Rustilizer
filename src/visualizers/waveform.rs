@@ -45,19 +45,21 @@ impl Visualizer for WaveformVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
-        self.scanline_phase = (self.scanline_phase + dt * 0.75) % 1.0;
+        if audio.has_sound() {
+            self.scanline_phase = (self.scanline_phase + dt * 0.75) % 1.0;
 
-        let mut rng = rand::thread_rng();
-        if audio.peak > 0.4 && self.sparks.len() < 80 {
-            for (i, &sample) in audio.waveform.iter().enumerate() {
-                if sample.abs() > 0.6 && rng.gen_bool(0.08) {
-                    let norm_x = i as f32 / audio.waveform.len() as f32;
-                    self.sparks.push(Spark {
-                        pos: Pos2::new(norm_x, 0.5 + sample * 0.4),
-                        vel: Vec2::new(rng.gen_range(-0.15..0.15), rng.gen_range(-0.3..0.3)),
-                        life: 0.0,
-                        max_life: rng.gen_range(0.3..0.8),
-                    });
+            let mut rng = rand::thread_rng();
+            if audio.peak > 0.4 && self.sparks.len() < 80 {
+                for (i, &sample) in audio.waveform.iter().enumerate() {
+                    if sample.abs() > 0.6 && rng.gen_bool(0.08) {
+                        let norm_x = i as f32 / audio.waveform.len() as f32;
+                        self.sparks.push(Spark {
+                            pos: Pos2::new(norm_x, 0.5 + sample * 0.4),
+                            vel: Vec2::new(rng.gen_range(-0.15..0.15), rng.gen_range(-0.3..0.3)),
+                            life: 0.0,
+                            max_life: rng.gen_range(0.3..0.8),
+                        });
+                    }
                 }
             }
         }

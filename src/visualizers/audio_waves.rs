@@ -33,7 +33,9 @@ impl Visualizer for AudioWavesVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
-        self.phase += (1.2 + audio.volume * 2.0) * dt;
+        if audio.has_sound() {
+            self.phase += (1.2 + audio.volume * 2.0) * dt;
+        }
     }
 
     fn render(
@@ -52,7 +54,11 @@ impl Visualizer for AudioWavesVisualizer {
         for layer in 0..num_layers {
             let layer_t = layer as f32 / num_layers as f32;
             let phase_offset = self.phase + layer_t * PI;
-            let amp = (rect.height() * 0.22) * (0.3 + audio.volume * 0.9) * (1.0 - layer_t * 0.3);
+            let amp = if audio.has_sound() {
+                (rect.height() * 0.22) * (0.1 + audio.volume * 0.9) * (1.0 - layer_t * 0.3)
+            } else {
+                0.0
+            };
 
             let mut prev = Pos2::new(rect.left(), center_y);
             let color = theme.sample_gradient(layer_t);

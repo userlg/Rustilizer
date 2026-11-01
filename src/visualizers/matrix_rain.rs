@@ -65,6 +65,10 @@ impl Visualizer for MatrixRainVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
+        if !audio.has_sound() {
+            return;
+        }
+
         let mut rng = rand::thread_rng();
         let num_cols = self.columns.len().max(1);
 

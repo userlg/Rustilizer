@@ -16,7 +16,7 @@ impl CavaFilter {
             num_bars,
             smooth_factor: smooth_factor.clamp(0.0, 0.99),
             falloff_rate,
-            noise_floor: 0.0001,
+            noise_floor: 0.0005,
             prev_values: vec![0.0; num_bars],
             peak_hold: vec![0.0; num_bars],
             running_max: 0.01,

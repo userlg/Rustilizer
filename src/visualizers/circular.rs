@@ -45,9 +45,11 @@ impl Visualizer for CircularVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
-        // Rotate smoothly, accelerating on bass
-        let speed = 0.35 + audio.bass * 0.8;
-        self.rotation_angle = (self.rotation_angle + speed * dt) % (2.0 * PI);
+        // Rotate smoothly, accelerating on bass (only when audio is actively playing)
+        if audio.has_sound() {
+            let speed = 0.35 + audio.bass * 0.8;
+            self.rotation_angle = (self.rotation_angle + speed * dt) % (2.0 * PI);
+        }
 
         // Spawn shockwave on beat
         if audio.is_beat && self.shockwaves.len() < 8 {

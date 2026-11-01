@@ -58,6 +58,16 @@ impl Visualizer for ParticleCosmosVisualizer {
     }
 
     fn update(&mut self, dt: f32, audio: &AudioMetrics) {
+        if !audio.has_sound() {
+            for p in &mut self.particles {
+                p.vel *= 0.85;
+                if !p.history.is_empty() {
+                    p.history.remove(0);
+                }
+            }
+            return;
+        }
+
         let mut rng = rand::thread_rng();
         let center = Pos2::new(0.5, 0.5);
 
