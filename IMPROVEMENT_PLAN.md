@@ -97,8 +97,8 @@ Depende de 2.3 y 2.4.
 
 ### Fase 4: configuración y ventana
 
-- [ ] **4.1** Añadir `#[serde(default)]` y `AppConfig::validate()` (FFT en lista permitida, rangos en gain y smoothing), con ruta inyectable para tests. Escritura atómica con archivo temporal y renombrado. M
-- [ ] **4.2** Aplicar `fps_limit` con `request_repaint_after`. Eliminar `background_opacity` y `background_image_path`, que no tienen función. S
+- [ ] **4.1** `#[serde(default)]` ya está hecho. Falta `AppConfig::validate()` (FFT en lista permitida, rangos en gain y smoothing), con ruta inyectable para tests. Escritura atómica con archivo temporal y renombrado. M
+- [ ] **4.2** Aplicar `fps_limit` con `request_repaint_after`. `background_opacity` y `background_image_path` ya se eliminaron al añadir el fondo transparente. S
 - [ ] **4.3** Aplicar `is_fullscreen` al arrancar y hacer que el botón verde alterne. Comprobar que la ventana sin marco se puede redimensionar y, si no, añadir `BeginResize`. S
 - [ ] **4.4** Listar dispositivos al abrir Preferencias, no en cada frame. No repintar con la ventana minimizada. S
 - [ ] **4.5** Separar los atajos en una función pura de entrada a acciones, con tests. Probar en la app si Ctrl+V funciona con el portapapeles vacío (sin comprobar). S

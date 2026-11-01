@@ -22,7 +22,7 @@ fn main() -> eframe::Result<()> {
         .with_inner_size([1280.0, 720.0])
         .with_min_inner_size([640.0, 400.0])
         .with_decorations(false) // Frameless modern glass window
-        .with_transparent(false);
+        .with_transparent(true); // Set at creation so the background option can apply live
 
     if let Some(ic) = icon {
         viewport = viewport.with_icon(ic);

@@ -11,8 +11,7 @@ impl TitleBar {
         theme: &ColorTheme,
         current_style_name: &str,
         fps: f32,
-        on_toggle_controls: &mut bool,
-        on_open_settings: &mut bool,
+        is_transparent: bool,
     ) {
         let titlebar_height = 38.0;
         let (rect, _response) = ui.allocate_exact_size(
@@ -20,14 +19,16 @@ impl TitleBar {
             Sense::click_and_drag(),
         );
 
-        // Apple Frosted Acrylic Glass Header
-        ui.painter()
-            .rect_filled(rect, 0.0, with_alpha(theme.background, 235));
-        // Subtle 1px bottom border
-        ui.painter().line_segment(
-            [rect.left_bottom(), rect.right_bottom()],
-            Stroke::new(1.0, with_alpha(Color32::WHITE, 20)),
-        );
+        if !is_transparent {
+            // Apple Frosted Acrylic Glass Header
+            ui.painter()
+                .rect_filled(rect, 0.0, with_alpha(theme.background, 235));
+            // Subtle 1px bottom border
+            ui.painter().line_segment(
+                [rect.left_bottom(), rect.right_bottom()],
+                Stroke::new(1.0, with_alpha(Color32::WHITE, 20)),
+            );
+        }
 
         ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect), |child_ui| {
             child_ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
@@ -120,7 +121,7 @@ impl TitleBar {
                 ui.add_space(56.0);
 
                 // Drag window area
-                let drag_space = ui.available_width() - 200.0;
+                let drag_space = ui.available_width();
                 if drag_space > 0.0 {
                     let drag_rect = Rect::from_min_size(
                         ui.cursor().min,
@@ -131,45 +132,6 @@ impl TitleBar {
                         ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
                     }
                 }
-
-                // 3. Apple-style Action Pill Buttons
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.add_space(14.0);
-
-                    // Settings Button Pill
-                    let settings_btn = ui
-                        .button(
-                            RichText::new("⚙ Preferences")
-                                .color(if *on_open_settings {
-                                    theme.secondary
-                                } else {
-                                    Color32::from_rgb(230, 230, 235)
-                                })
-                                .size(11.5),
-                        )
-                        .on_hover_text("Open Settings & Audio Device Selection (Ctrl+,)");
-                    if settings_btn.clicked() {
-                        *on_open_settings = !*on_open_settings;
-                    }
-
-                    ui.add_space(6.0);
-
-                    // Controls Button Pill
-                    let controls_btn = ui
-                        .button(
-                            RichText::new("🎛 Controls")
-                                .color(if *on_toggle_controls {
-                                    theme.secondary
-                                } else {
-                                    Color32::from_rgb(230, 230, 235)
-                                })
-                                .size(11.5),
-                        )
-                        .on_hover_text("Toggle Quick Controls HUD (Ctrl+H)");
-                    if controls_btn.clicked() {
-                        *on_toggle_controls = !*on_toggle_controls;
-                    }
-                });
             });
         });
     }

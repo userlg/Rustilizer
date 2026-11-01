@@ -24,5 +24,10 @@ All architectural decisions, major changes, errors, and resolutions are recorded
   - Integrated bidirectional toggle on `Ctrl + H` to summon and dismiss the Quick Controls HUD cleanly.
   - Enhanced ESC key to dismiss open HUDs and modals before exiting fullscreen.
 
+## 2026-11-01 - Simpler Window & New Icon
+- **Titlebar**: Removed the Controls and Preferences buttons. Both remain available through `Ctrl + H` and `Ctrl + ,`.
+- **Transparent Background**: Added a Preferences option. It replaces `background_opacity` and `background_image_path`, which nothing read.
+- **Icon**: Replaced the metallic crab with a flat design inspired by a musical measure. The concept and palette came from ChatGPT; the image was generated through Codex's Runway connector by the `gemini-3-pro-image` model.
+
 
 

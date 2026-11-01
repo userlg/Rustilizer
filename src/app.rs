@@ -3,7 +3,7 @@ use crate::config::AppConfig;
 use crate::theme::ThemeManager;
 use crate::ui::{QuickMenu, SettingsDialog, TitleBar};
 use crate::visualizers::VisualizerFactory;
-use egui::{CentralPanel, Context, Key, ViewportCommand};
+use egui::{CentralPanel, Color32, Context, Key, ViewportCommand};
 use std::time::Instant;
 
 pub struct RustilizerApp {
@@ -118,6 +118,11 @@ impl RustilizerApp {
 }
 
 impl eframe::App for RustilizerApp {
+    // The central panel paints the opaque background, so the window itself stays clear.
+    fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
+        [0.0; 4]
+    }
+
     fn update(&mut self, ctx: &Context, _frame: &mut eframe::Frame) {
         let now = Instant::now();
         let dt = now
@@ -150,8 +155,14 @@ impl eframe::App for RustilizerApp {
         // 3. Render Canvas
         let current_theme = self.themes.current().clone();
 
+        let background = if self.config.transparent_background {
+            Color32::TRANSPARENT
+        } else {
+            current_theme.background
+        };
+
         CentralPanel::default()
-            .frame(egui::Frame::none().fill(current_theme.background))
+            .frame(egui::Frame::none().fill(background))
             .show(ctx, |ui| {
                 // Render TitleBar (if not in fullscreen)
                 if !self.config.is_fullscreen {
@@ -161,8 +172,7 @@ impl eframe::App for RustilizerApp {
                         &current_theme,
                         self.visualizers.current().name(),
                         self.fps,
-                        &mut self.show_controls,
-                        &mut self.show_settings,
+                        self.config.transparent_background,
                     );
                 }
 

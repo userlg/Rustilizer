@@ -3,6 +3,7 @@ use std::fs;
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
 pub struct AppConfig {
     pub theme: String,
     pub visualizer_style: String,
@@ -10,8 +11,7 @@ pub struct AppConfig {
     pub smoothing: f32,
     pub gain: f32,
     pub fps_limit: u32,
-    pub background_image_path: Option<String>,
-    pub background_opacity: f32,
+    pub transparent_background: bool,
     pub is_fullscreen: bool,
     pub audio_device_name: Option<String>,
     pub use_loopback: bool,
@@ -26,8 +26,7 @@ impl Default for AppConfig {
             smoothing: 0.80,
             gain: 1.5,
             fps_limit: 60,
-            background_image_path: None,
-            background_opacity: 0.35,
+            transparent_background: false,
             is_fullscreen: false,
             audio_device_name: None,
             use_loopback: true,

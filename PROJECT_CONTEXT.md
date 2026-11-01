@@ -22,7 +22,7 @@
 ## Design System & Polish
 - **Apple Human Interface Guidelines (HIG)**: Translucent glassmorphism, subtle 1px specular lighting borders, refined typography hierarchy, and traffic light window controls.
 - **Emil Kowalski Design Principles**: Direct manipulation, fluid micro-interactions, subtle feedback hover states, high affordance pills, zero visual clutter.
-- **Nano Banana Pro App Icon**: Embedded squircle icon blending a metallic Rust crab with glowing neon audio spectrum rings, synthesized and converted to native Windows `.ico` and multi-scale `.png`.
+- **App Icon**: Flat squircle inspired by a musical measure: three cyan bars joined by one violet curve, embedded as a multi-resolution Windows `.ico` and a `.png`.
 
 ## Current State (v1.0.0)
 - **Styles**: 14 distinct visualizers (Spectrum Bars LED, Waveform CRT, Circular Tech Dial, Synthwave 3D Outrun, Particle Cosmos, Matrix Cyber Rain, Fire Storm, Hollow Knight Void, City of Tears, Silksong Thread, Oscilloscope Lissajous, Radial Bars, Frequency Rings, Audio Bezier Waves).

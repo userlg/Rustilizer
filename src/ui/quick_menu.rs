@@ -175,7 +175,7 @@ impl QuickMenu {
                 ui.with_layout(Layout::top_down(Align::Center), |ui| {
                     ui.label(
                         RichText::new(
-                            "Ctrl+H (HUD) · Ctrl+V (Style) · Ctrl+T (Theme) · F11 (Fullscreen)",
+                            "Ctrl+H (HUD) · Ctrl+, (Preferences) · Ctrl+V (Style) · Ctrl+T (Theme) · F11 (Fullscreen)",
                         )
                         .size(10.0)
                         .color(with_alpha(Color32::WHITE, 110)),

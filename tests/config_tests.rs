@@ -27,6 +27,17 @@ fn test_existing_config_with_removed_sample_rate_still_loads() {
 }
 
 #[test]
+fn test_config_missing_fields_keep_saved_preferences() {
+    let cfg: AppConfig =
+        serde_json::from_str(r#"{"theme":"aurora","gain":2.5}"#).expect("Partial config must load");
+
+    assert_eq!(cfg.theme, "aurora");
+    assert_eq!(cfg.gain, 2.5);
+    assert!(!cfg.transparent_background);
+    assert_eq!(cfg.fft_size, AppConfig::default().fft_size);
+}
+
+#[test]
 fn test_config_json_serialization() {
     let cfg = AppConfig {
         theme: "aurora".to_string(),
