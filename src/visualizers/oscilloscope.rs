@@ -8,6 +8,12 @@ pub struct OscilloscopeVisualizer {
     phase_offset: f32,
 }
 
+impl Default for OscilloscopeVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl OscilloscopeVisualizer {
     pub fn new() -> Self {
         Self { phase_offset: 0.0 }

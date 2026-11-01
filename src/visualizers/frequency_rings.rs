@@ -17,6 +17,12 @@ pub struct FrequencyRingsVisualizer {
     rings: Vec<Ring>,
 }
 
+impl Default for FrequencyRingsVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl FrequencyRingsVisualizer {
     pub fn new() -> Self {
         Self {

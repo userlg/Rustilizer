@@ -18,6 +18,12 @@ pub struct MatrixRainVisualizer {
     glyph_set: Vec<char>,
 }
 
+impl Default for MatrixRainVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl MatrixRainVisualizer {
     pub fn new() -> Self {
         let glyph_set: Vec<char> = "0123456789ABCDEFｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ"

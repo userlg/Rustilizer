@@ -17,6 +17,12 @@ pub struct CircularVisualizer {
     shockwaves: Vec<Shockwave>,
 }
 
+impl Default for CircularVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl CircularVisualizer {
     pub fn new() -> Self {
         Self {

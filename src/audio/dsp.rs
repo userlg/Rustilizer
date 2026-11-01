@@ -106,7 +106,7 @@ impl DspProcessor {
         let log_min = min_freq.ln();
         let log_max = max_freq.ln();
 
-        for bar_idx in 0..self.num_bars {
+        for (bar_idx, raw_bar) in raw_bars.iter_mut().enumerate() {
             let f_low =
                 (log_min + (log_max - log_min) * (bar_idx as f32 / self.num_bars as f32)).exp();
             let f_high = (log_min
@@ -117,17 +117,14 @@ impl DspProcessor {
             let bin_high =
                 (((f_high / nyquist) * num_fft_bins as f32).ceil() as usize).max(bin_low + 1);
 
-            let mut sum = 0.0;
-            let mut count = 0;
-            for bin in bin_low..bin_high.min(num_fft_bins) {
-                sum += magnitudes[bin];
-                count += 1;
-            }
+            let bins = magnitudes
+                .get(bin_low..bin_high.min(num_fft_bins))
+                .unwrap_or(&[]);
 
-            if count > 0 {
+            if !bins.is_empty() {
                 // High frequency tilt compensation (pink noise curve boost)
                 let tilt = 1.0 + (bar_idx as f32 / self.num_bars as f32) * 1.5;
-                raw_bars[bar_idx] = (sum / count as f32) * tilt;
+                *raw_bar = (bins.iter().sum::<f32>() / bins.len() as f32) * tilt;
             }
         }
 

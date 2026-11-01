@@ -57,7 +57,7 @@ impl QuickMenu {
                         for (id, name, desc) in styles {
                             let is_selected = id == current_id;
                             if ui
-                                .selectable_label(is_selected, format!("{} — {}", name, desc))
+                                .selectable_label(is_selected, format!("{name} — {desc}"))
                                 .clicked()
                             {
                                 visualizers.set_by_id(id);

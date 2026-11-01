@@ -12,6 +12,12 @@ pub struct AudioCaptureManager {
     pub is_loopback: bool,
 }
 
+impl Default for AudioCaptureManager {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl AudioCaptureManager {
     pub fn new() -> Self {
         let host = cpal::default_host();
@@ -36,7 +42,7 @@ impl AudioCaptureManager {
         if let Ok(outputs) = self.host.output_devices() {
             for dev in outputs {
                 if let Ok(name) = dev.name() {
-                    devices.push((format!("Loopback: {}", name), true));
+                    devices.push((format!("Loopback: {name}"), true));
                 }
             }
         }
@@ -44,7 +50,7 @@ impl AudioCaptureManager {
         if let Ok(inputs) = self.host.input_devices() {
             for dev in inputs {
                 if let Ok(name) = dev.name() {
-                    devices.push((format!("Mic: {}", name), false));
+                    devices.push((format!("Mic: {name}"), false));
                 }
             }
         }
@@ -119,7 +125,7 @@ impl AudioCaptureManager {
                 let channels = config.channels() as usize;
                 let buf_arc = self.sample_buffer.clone();
 
-                let err_fn = |err| eprintln!("Audio stream error: {}", err);
+                let err_fn = |err| eprintln!("Audio stream error: {err}");
 
                 let stream_res = match config.sample_format() {
                     cpal::SampleFormat::F32 => device.build_input_stream(
@@ -159,9 +165,9 @@ impl AudioCaptureManager {
                     let _ = stream.play();
                     self.stream = Some(stream);
                     self.active_device_name = if is_loopback_target {
-                        format!("Loopback: {}", dev_name)
+                        format!("Loopback: {dev_name}")
                     } else {
-                        format!("Mic: {}", dev_name)
+                        format!("Mic: {dev_name}")
                     };
                     self.is_loopback = is_loopback_target;
                     return;

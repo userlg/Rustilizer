@@ -19,6 +19,12 @@ pub struct SpectrumBarsVisualizer {
     embers: Vec<Ember>,
 }
 
+impl Default for SpectrumBarsVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl SpectrumBarsVisualizer {
     pub fn new() -> Self {
         Self {

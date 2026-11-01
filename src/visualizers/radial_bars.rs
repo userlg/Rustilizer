@@ -9,6 +9,12 @@ pub struct RadialBarsVisualizer {
     rotation: f32,
 }
 
+impl Default for RadialBarsVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RadialBarsVisualizer {
     pub fn new() -> Self {
         Self { rotation: 0.0 }

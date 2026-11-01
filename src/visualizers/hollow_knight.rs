@@ -20,6 +20,12 @@ pub struct HollowKnightVisualizer {
     spores: Vec<Spore>,
 }
 
+impl Default for HollowKnightVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl HollowKnightVisualizer {
     pub fn new() -> Self {
         Self {

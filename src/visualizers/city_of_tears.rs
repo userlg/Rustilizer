@@ -24,6 +24,12 @@ pub struct CityOfTearsVisualizer {
     ripples: Vec<Ripple>,
 }
 
+impl Default for CityOfTearsVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl CityOfTearsVisualizer {
     pub fn new() -> Self {
         let mut rng = rand::thread_rng();

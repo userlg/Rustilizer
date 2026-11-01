@@ -18,6 +18,12 @@ pub struct FireStormVisualizer {
     particles: Vec<FlameParticle>,
 }
 
+impl Default for FireStormVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl FireStormVisualizer {
     pub fn new() -> Self {
         Self {

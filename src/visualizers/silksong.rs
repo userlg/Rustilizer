@@ -19,6 +19,12 @@ pub struct SilksongVisualizer {
     particles: Vec<SilkParticle>,
 }
 
+impl Default for SilksongVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl SilksongVisualizer {
     pub fn new() -> Self {
         Self {

@@ -113,7 +113,7 @@ impl TitleBar {
                 ui.painter().text(
                     fps_rect.center(),
                     egui::Align2::CENTER_CENTER,
-                    format!("{:.0} FPS", fps),
+                    format!("{fps:.0} FPS"),
                     egui::FontId::monospace(10.0),
                     with_alpha(theme.text, 190),
                 );

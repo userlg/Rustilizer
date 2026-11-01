@@ -22,9 +22,11 @@ fn test_visualizer_cycling() {
 #[test]
 fn test_visualizer_physics_updates() {
     let mut factory = VisualizerFactory::new("particles");
-    let mut dummy_metrics = AudioMetrics::default();
-    dummy_metrics.bass = 0.8;
-    dummy_metrics.volume = 0.5;
+    let dummy_metrics = AudioMetrics {
+        bass: 0.8,
+        volume: 0.5,
+        ..Default::default()
+    };
 
     // Run update steps without panic
     for _ in 0..10 {

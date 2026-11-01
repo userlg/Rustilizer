@@ -16,6 +16,12 @@ pub struct SynthwaveGridVisualizer {
     stars: Vec<Star>,
 }
 
+impl Default for SynthwaveGridVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl SynthwaveGridVisualizer {
     pub fn new() -> Self {
         let mut rng = rand::thread_rng();

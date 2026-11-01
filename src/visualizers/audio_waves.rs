@@ -9,6 +9,12 @@ pub struct AudioWavesVisualizer {
     phase: f32,
 }
 
+impl Default for AudioWavesVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl AudioWavesVisualizer {
     pub fn new() -> Self {
         Self { phase: 0.0 }

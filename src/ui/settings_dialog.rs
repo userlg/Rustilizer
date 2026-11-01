@@ -79,7 +79,7 @@ impl SettingsDialog {
                     for &sz in &sizes {
                         let is_sel = config.fft_size == sz;
                         let btn =
-                            egui::Button::new(RichText::new(format!("{}", sz)).color(if is_sel {
+                            egui::Button::new(RichText::new(format!("{sz}")).color(if is_sel {
                                 Color32::WHITE
                             } else {
                                 with_alpha(theme.text, 160)
@@ -104,19 +104,18 @@ impl SettingsDialog {
                     let rates = [22050, 44100, 48000];
                     for &r in &rates {
                         let is_sel = config.sample_rate == r;
-                        let btn = egui::Button::new(RichText::new(format!("{} Hz", r)).color(
-                            if is_sel {
+                        let btn =
+                            egui::Button::new(RichText::new(format!("{r} Hz")).color(if is_sel {
                                 Color32::WHITE
                             } else {
                                 with_alpha(theme.text, 160)
-                            },
-                        ))
-                        .fill(if is_sel {
-                            with_alpha(theme.primary, 160)
-                        } else {
-                            with_alpha(theme.surface, 80)
-                        })
-                        .rounding(6.0);
+                            }))
+                            .fill(if is_sel {
+                                with_alpha(theme.primary, 160)
+                            } else {
+                                with_alpha(theme.surface, 80)
+                            })
+                            .rounding(6.0);
                         if ui.add(btn).clicked() {
                             config.sample_rate = r;
                             *on_apply = true;
@@ -142,7 +141,7 @@ impl SettingsDialog {
                     let fps_options = [30, 60, 120, 144];
                     for &fps in &fps_options {
                         let is_sel = config.fps_limit == fps;
-                        let btn = egui::Button::new(RichText::new(format!("{} FPS", fps)).color(
+                        let btn = egui::Button::new(RichText::new(format!("{fps} FPS")).color(
                             if is_sel {
                                 Color32::WHITE
                             } else {

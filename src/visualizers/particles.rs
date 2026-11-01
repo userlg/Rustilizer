@@ -17,6 +17,12 @@ pub struct ParticleCosmosVisualizer {
     particles: Vec<Particle>,
 }
 
+impl Default for ParticleCosmosVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ParticleCosmosVisualizer {
     pub fn new() -> Self {
         let mut rng = rand::thread_rng();

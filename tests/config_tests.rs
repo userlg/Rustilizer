@@ -12,10 +12,12 @@ fn test_default_config_validity() {
 
 #[test]
 fn test_config_json_serialization() {
-    let mut cfg = AppConfig::default();
-    cfg.theme = "aurora".to_string();
-    cfg.visualizer_style = "synthwave_grid".to_string();
-    cfg.gain = 2.5;
+    let cfg = AppConfig {
+        theme: "aurora".to_string(),
+        visualizer_style: "synthwave_grid".to_string(),
+        gain: 2.5,
+        ..Default::default()
+    };
 
     let json_str = serde_json::to_string(&cfg).expect("Serialization failed");
     let deserialized: AppConfig = serde_json::from_str(&json_str).expect("Deserialization failed");

@@ -10,7 +10,7 @@ fn main() {
         );
         res.set("LegalCopyright", "Copyright (C) 2026");
         if let Err(e) = res.compile() {
-            eprintln!("Warning: Failed to compile Windows resource: {}", e);
+            eprintln!("Warning: Failed to compile Windows resource: {e}");
         }
     }
 }

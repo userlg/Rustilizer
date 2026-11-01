@@ -17,6 +17,12 @@ pub struct WaveformVisualizer {
     sparks: Vec<Spark>,
 }
 
+impl Default for WaveformVisualizer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl WaveformVisualizer {
     pub fn new() -> Self {
         Self {
