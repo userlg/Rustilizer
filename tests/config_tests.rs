@@ -44,7 +44,7 @@ fn test_config_missing_fields_keep_saved_preferences() {
 
     assert_eq!(cfg.theme, "aurora");
     assert_eq!(cfg.gain, 2.5);
-    assert!(!cfg.transparent_background);
+    assert_eq!(cfg.background_transparency, 0);
     assert_eq!(cfg.fft_size, AppConfig::default().fft_size);
 }
 
@@ -117,7 +117,7 @@ fn test_load_replaces_values_the_app_cannot_use() {
     fs::create_dir_all(path.parent().unwrap()).unwrap();
     fs::write(
         &path,
-        r#"{"fft_size":777,"fps_limit":0,"gain":99.0,"bar_smoothing":-3.0,"theme":"aurora"}"#,
+        r#"{"fft_size":777,"fps_limit":0,"gain":99.0,"bar_smoothing":-3.0,"background_transparency":250,"theme":"aurora"}"#,
     )
     .unwrap();
 
@@ -127,6 +127,7 @@ fn test_load_replaces_values_the_app_cannot_use() {
     assert_eq!(cfg.fps_limit, AppConfig::default().fps_limit);
     assert_eq!(cfg.gain, 5.0);
     assert_eq!(cfg.bar_smoothing, 0.0);
+    assert_eq!(cfg.background_transparency, 100);
     assert_eq!(cfg.theme, "aurora");
 }
 

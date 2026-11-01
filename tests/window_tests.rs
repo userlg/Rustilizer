@@ -2,6 +2,7 @@ use egui::viewport::ResizeDirection;
 use egui::{pos2, Rect};
 use rustilizer::app::next_repaint_delay;
 use rustilizer::ui::window_resize::resize_direction_at;
+use rustilizer::utils::background_alpha;
 use std::time::Duration;
 
 fn window() -> Rect {
@@ -33,6 +34,14 @@ fn test_resize_direction_at_edges_and_corners() {
 fn test_no_resize_inside_the_window() {
     assert!(resize_direction_at(pos2(400.0, 300.0), window()).is_none());
     assert!(resize_direction_at(pos2(7.0, 7.0), window()).is_none());
+}
+
+#[test]
+fn test_background_alpha_follows_the_transparency_percentage() {
+    assert_eq!(background_alpha(0), 255);
+    assert_eq!(background_alpha(50), 127);
+    assert_eq!(background_alpha(100), 0);
+    assert_eq!(background_alpha(250), 0);
 }
 
 #[test]

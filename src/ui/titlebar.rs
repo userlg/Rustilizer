@@ -16,7 +16,7 @@ impl TitleBar {
         theme: &ColorTheme,
         current_style_name: &str,
         fps: f32,
-        is_transparent: bool,
+        background_alpha: u8,
     ) {
         let titlebar_height = 38.0;
         let (rect, _response) = ui.allocate_exact_size(
@@ -24,16 +24,12 @@ impl TitleBar {
             Sense::click_and_drag(),
         );
 
-        if !is_transparent {
-            // Apple Frosted Acrylic Glass Header
-            ui.painter()
-                .rect_filled(rect, 0.0, with_alpha(theme.background, 235));
-            // Subtle 1px bottom border
-            ui.painter().line_segment(
-                [rect.left_bottom(), rect.right_bottom()],
-                Stroke::new(1.0, with_alpha(Color32::WHITE, 20)),
-            );
-        }
+        // Subtle 1px bottom border, which fades along with the window background
+        let border_alpha = (background_alpha as u32 * 20 / 255) as u8;
+        ui.painter().line_segment(
+            [rect.left_bottom(), rect.right_bottom()],
+            Stroke::new(1.0, with_alpha(Color32::WHITE, border_alpha)),
+        );
 
         ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect), |child_ui| {
             child_ui.with_layout(Layout::left_to_right(Align::Center), |ui| {

@@ -2,7 +2,7 @@ use crate::audio::AudioCaptureManager;
 use crate::config::{AppConfig, FFT_SIZES, FPS_LIMITS};
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
-use egui::{Align, Color32, Frame, Layout, RichText, Stroke, Window};
+use egui::{Align, Color32, Frame, Layout, RichText, Slider, Stroke, Window};
 
 pub struct SettingsDialog;
 
@@ -147,10 +147,13 @@ impl SettingsDialog {
 
                 ui.add_space(6.0);
 
-                ui.checkbox(
-                    &mut config.transparent_background,
-                    RichText::new("Transparent background").color(with_alpha(theme.text, 200)),
-                );
+                ui.horizontal(|ui| {
+                    ui.label(
+                        RichText::new("Background transparency:")
+                            .color(with_alpha(theme.text, 200)),
+                    );
+                    ui.add(Slider::new(&mut config.background_transparency, 0..=100).suffix(" %"));
+                });
 
                 ui.add_space(14.0);
                 ui.separator();

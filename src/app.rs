@@ -2,8 +2,9 @@ use crate::audio::{AudioCaptureManager, DspProcessor};
 use crate::config::AppConfig;
 use crate::theme::ThemeManager;
 use crate::ui::{handle_window_resize, QuickMenu, SettingsDialog, TitleBar};
+use crate::utils::{background_alpha, with_alpha};
 use crate::visualizers::VisualizerFactory;
-use egui::{CentralPanel, Color32, Context, Key, ViewportCommand};
+use egui::{CentralPanel, Context, Key, ViewportCommand};
 use std::time::{Duration, Instant};
 
 /// Repaint rate while nothing moves. It only needs to notice when audio returns.
@@ -189,11 +190,8 @@ impl eframe::App for RustilizerApp {
         // 3. Render Canvas
         let current_theme = self.themes.current().clone();
 
-        let background = if self.config.transparent_background {
-            Color32::TRANSPARENT
-        } else {
-            current_theme.background
-        };
+        let background_alpha = background_alpha(self.config.background_transparency);
+        let background = with_alpha(current_theme.background, background_alpha);
 
         CentralPanel::default()
             .frame(egui::Frame::none().fill(background))
@@ -206,7 +204,7 @@ impl eframe::App for RustilizerApp {
                         &current_theme,
                         self.visualizers.current().name(),
                         self.fps,
-                        self.config.transparent_background,
+                        background_alpha,
                     );
                 }
 

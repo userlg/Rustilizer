@@ -85,7 +85,7 @@ Inspired by **Apple Human Interface Guidelines** and modern design engineering:
 - **macOS Traffic Light Window Controls**: Smooth interactive close, minimize, and maximize buttons with hover states.
 - **Floating Quick Controls HUD**: Summon or dismiss instantly with `Ctrl + H` to tweak styles, palettes, gain sensitivity, and smoothing buffers.
 - **Preferences Modal**: Access via `Ctrl+,` to switch between audio output loopback devices, microphones, FFT resolutions (512 – 4096), and target framerates.
-- **Transparent Background**: Enable it in Preferences to float the visualizer over your desktop.
+- **Background Transparency**: Set it from 0 to 100 % in Preferences to float the visualizer over your desktop.
 - **Instant Exit**: Exit the application at any time with `Ctrl + X` or the traffic light close button.
 - **Persistent Preferences**: State is automatically persisted to `%APPDATA%\Rustilizer\Rustilizer\config\config.json`.
 

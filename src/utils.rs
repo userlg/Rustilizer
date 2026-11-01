@@ -20,6 +20,11 @@ pub fn with_alpha(color: Color32, alpha: u8) -> Color32 {
     Color32::from_rgba_unmultiplied(color.r(), color.g(), color.b(), alpha)
 }
 
+/// Alpha of the window background for a transparency percentage.
+pub fn background_alpha(transparency_percent: u32) -> u8 {
+    (255 * (100 - transparency_percent.min(100)) / 100) as u8
+}
+
 /// Multiplies a color's brightness.
 pub fn multiply_color(color: Color32, factor: f32) -> Color32 {
     let r = ((color.r() as f32 * factor).clamp(0.0, 255.0)) as u8;

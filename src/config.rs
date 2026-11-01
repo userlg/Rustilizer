@@ -16,7 +16,8 @@ pub struct AppConfig {
     pub bar_smoothing: f32,
     pub gain: f32,
     pub fps_limit: u32,
-    pub transparent_background: bool,
+    /// Percentage from 0 (opaque) to 100 (only the visualizer is visible).
+    pub background_transparency: u32,
     pub is_fullscreen: bool,
     pub audio_device_name: Option<String>,
     pub use_loopback: bool,
@@ -31,7 +32,7 @@ impl Default for AppConfig {
             bar_smoothing: 0.25,
             gain: 1.5,
             fps_limit: 60,
-            transparent_background: false,
+            background_transparency: 0,
             is_fullscreen: false,
             audio_device_name: None,
             use_loopback: true,
@@ -90,6 +91,7 @@ impl AppConfig {
         if !FPS_LIMITS.contains(&self.fps_limit) {
             self.fps_limit = defaults.fps_limit;
         }
+        self.background_transparency = self.background_transparency.min(100);
         self.gain = if self.gain.is_finite() {
             self.gain.clamp(0.2, 5.0)
         } else {
