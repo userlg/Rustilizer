@@ -6,7 +6,6 @@ use std::path::PathBuf;
 pub struct AppConfig {
     pub theme: String,
     pub visualizer_style: String,
-    pub sample_rate: u32,
     pub fft_size: usize,
     pub smoothing: f32,
     pub gain: f32,
@@ -23,7 +22,6 @@ impl Default for AppConfig {
         Self {
             theme: "cyberpunk".to_string(),
             visualizer_style: "spectrum_bars".to_string(),
-            sample_rate: 48000,
             fft_size: 2048,
             smoothing: 0.80,
             gain: 1.5,

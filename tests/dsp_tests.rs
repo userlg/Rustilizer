@@ -52,6 +52,36 @@ fn test_dsp_processor_sine_wave() {
 }
 
 #[test]
+fn test_tone_lands_in_its_bar_at_the_real_sample_rate() {
+    let num_bars = 64;
+    let tone_hz = 1000.0f32;
+
+    for sample_rate in [44100u32, 48000] {
+        let mut dsp = DspProcessor::new(4096, sample_rate, num_bars, 0.8);
+        dsp.set_sample_rate(sample_rate);
+        let samples: Vec<f32> = (0..4096)
+            .map(|i| (2.0 * PI * tone_hz * i as f32 / sample_rate as f32).sin() * 0.5)
+            .collect();
+
+        let metrics = dsp.process(&samples, 0.016, 1.0);
+        let peak_bar = metrics
+            .raw_spectrum
+            .iter()
+            .enumerate()
+            .max_by(|a, b| a.1.total_cmp(b.1))
+            .map(|(bar, _)| bar)
+            .unwrap();
+
+        let bar_low_hz = 20.0 * 1000f32.powf(peak_bar as f32 / num_bars as f32);
+        let bar_high_hz = 20.0 * 1000f32.powf((peak_bar + 1) as f32 / num_bars as f32);
+        assert!(
+            bar_low_hz <= tone_hz && tone_hz <= bar_high_hz,
+            "{sample_rate} Hz: bar {peak_bar} covers {bar_low_hz}-{bar_high_hz} Hz"
+        );
+    }
+}
+
+#[test]
 fn test_dsp_processor_silence() {
     let sample_rate = 44100;
     let fft_size = 1024;

@@ -25,11 +25,14 @@ impl RustilizerApp {
         let config = AppConfig::load();
         let mut audio_capture = AudioCaptureManager::new();
 
-        if let Some(ref dev_name) = config.audio_device_name {
-            audio_capture.start_capture(Some(dev_name), config.use_loopback);
-        }
+        audio_capture.start_configured(config.audio_device_name.as_deref(), config.use_loopback);
 
-        let dsp = DspProcessor::new(config.fft_size, config.sample_rate, 64, config.smoothing);
+        let dsp = DspProcessor::new(
+            config.fft_size,
+            audio_capture.sample_rate,
+            64,
+            config.smoothing,
+        );
 
         let visualizers = VisualizerFactory::new(&config.visualizer_style);
         let themes = ThemeManager::new(&config.theme);
@@ -135,9 +138,11 @@ impl eframe::App for RustilizerApp {
         self.handle_shortcuts(ctx);
 
         // 1. Capture & Process Audio
-        let samples = self.audio_capture.read_latest_samples(dt);
+        self.audio_capture.recover_lost_stream();
+        self.dsp.set_sample_rate(self.audio_capture.sample_rate);
         self.dsp.set_smoothing(self.config.smoothing);
-        let audio_metrics = self.dsp.process(&samples, dt, self.config.gain);
+        let samples = self.audio_capture.read_latest_samples();
+        let audio_metrics = self.dsp.process(samples, dt, self.config.gain);
 
         // 2. Update Visualizer Physics
         self.visualizers.current_mut().update(dt, &audio_metrics);
@@ -197,7 +202,7 @@ impl eframe::App for RustilizerApp {
         if should_reinit_dsp {
             self.dsp = DspProcessor::new(
                 self.config.fft_size,
-                self.config.sample_rate,
+                self.audio_capture.sample_rate,
                 64,
                 self.config.smoothing,
             );

@@ -60,13 +60,18 @@ impl SettingsDialog {
                         }
                     });
 
+                if let Some(error) = &audio_manager.last_error {
+                    ui.add_space(4.0);
+                    ui.colored_label(Color32::from_rgb(255, 120, 110), error);
+                }
+
                 ui.add_space(10.0);
                 ui.separator();
                 ui.add_space(8.0);
 
                 // Section 2: DSP Parameters
                 ui.label(
-                    RichText::new("FFT RESOLUTION & SAMPLE RATE")
+                    RichText::new("FFT RESOLUTION")
                         .color(with_alpha(Color32::WHITE, 120))
                         .size(10.0)
                         .strong(),
@@ -99,29 +104,10 @@ impl SettingsDialog {
 
                 ui.add_space(4.0);
 
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new("Sample Rate:").color(with_alpha(theme.text, 200)));
-                    let rates = [22050, 44100, 48000];
-                    for &r in &rates {
-                        let is_sel = config.sample_rate == r;
-                        let btn =
-                            egui::Button::new(RichText::new(format!("{r} Hz")).color(if is_sel {
-                                Color32::WHITE
-                            } else {
-                                with_alpha(theme.text, 160)
-                            }))
-                            .fill(if is_sel {
-                                with_alpha(theme.primary, 160)
-                            } else {
-                                with_alpha(theme.surface, 80)
-                            })
-                            .rounding(6.0);
-                        if ui.add(btn).clicked() {
-                            config.sample_rate = r;
-                            *on_apply = true;
-                        }
-                    }
-                });
+                ui.label(
+                    RichText::new(format!("Sample Rate: {} Hz", audio_manager.sample_rate))
+                        .color(with_alpha(theme.text, 200)),
+                );
 
                 ui.add_space(10.0);
                 ui.separator();
@@ -189,9 +175,10 @@ impl SettingsDialog {
             });
 
         if let Some((dev_name, is_loopback)) = new_device_target {
-            audio_manager.start_capture(Some(&dev_name), is_loopback);
-            config.audio_device_name = Some(dev_name);
-            config.use_loopback = is_loopback;
+            if audio_manager.select_device(&dev_name).is_ok() {
+                config.audio_device_name = Some(dev_name);
+                config.use_loopback = is_loopback;
+            }
         }
 
         if should_close {

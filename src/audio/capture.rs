@@ -1,15 +1,33 @@
+use crate::audio::sample_ring::SampleRing;
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
-use cpal::{Device, Host, Stream};
+use cpal::{
+    BuildStreamError, Device, FromSample, Host, InputCallbackInfo, SampleFormat, SizedSample,
+    Stream, StreamConfig,
+};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+const SAMPLE_CAPACITY: usize = 4096;
+const MAX_SAMPLE_AGE: Duration = Duration::from_millis(150);
+const RECONNECT_INTERVAL: Duration = Duration::from_secs(2);
+const NO_DEVICE_LABEL: &str = "No Device Connected";
+const LOOPBACK_PREFIX: &str = "Loopback: ";
+const MIC_PREFIX: &str = "Mic: ";
 
 pub struct AudioCaptureManager {
-    #[allow(dead_code)]
     host: Host,
     stream: Option<Stream>,
-    sample_buffer: Arc<Mutex<Vec<f32>>>,
+    ring: Arc<Mutex<SampleRing>>,
+    stream_failed: Arc<AtomicBool>,
+    read_buffer: Vec<f32>,
+    requested_device: Option<String>,
+    prefer_loopback: bool,
+    last_connect_attempt: Instant,
     pub sample_rate: u32,
     pub active_device_name: String,
     pub is_loopback: bool,
+    pub last_error: Option<String>,
 }
 
 impl Default for AudioCaptureManager {
@@ -20,20 +38,20 @@ impl Default for AudioCaptureManager {
 
 impl AudioCaptureManager {
     pub fn new() -> Self {
-        let host = cpal::default_host();
-        let sample_buffer = Arc::new(Mutex::new(vec![0.0; 4096]));
-
-        let mut manager = Self {
-            host,
+        Self {
+            host: cpal::default_host(),
             stream: None,
-            sample_buffer,
+            ring: new_ring(),
+            stream_failed: Arc::new(AtomicBool::new(false)),
+            read_buffer: vec![0.0; SAMPLE_CAPACITY],
+            requested_device: None,
+            prefer_loopback: true,
+            last_connect_attempt: Instant::now(),
             sample_rate: 48000,
-            active_device_name: "Initializing...".to_string(),
+            active_device_name: NO_DEVICE_LABEL.to_string(),
             is_loopback: true,
-        };
-
-        manager.start_capture(None, true);
-        manager
+            last_error: None,
+        }
     }
 
     pub fn list_devices(&self) -> Vec<(String, bool)> {
@@ -42,7 +60,7 @@ impl AudioCaptureManager {
         if let Ok(outputs) = self.host.output_devices() {
             for dev in outputs {
                 if let Ok(name) = dev.name() {
-                    devices.push((format!("Loopback: {name}"), true));
+                    devices.push((device_label(&name, true), true));
                 }
             }
         }
@@ -50,173 +68,197 @@ impl AudioCaptureManager {
         if let Ok(inputs) = self.host.input_devices() {
             for dev in inputs {
                 if let Ok(name) = dev.name() {
-                    devices.push((format!("Mic: {name}"), false));
+                    devices.push((device_label(&name, false), false));
                 }
             }
         }
         devices
     }
 
-    pub fn start_capture(&mut self, device_name: Option<&str>, prefer_loopback: bool) {
-        // Stop any running stream
-        self.stream = None;
-
-        let host = cpal::default_host();
-        let mut selected_device: Option<Device> = None;
-        let mut is_loopback_target = prefer_loopback;
-
-        // 1. Search by name if provided
-        if let Some(target) = device_name {
-            let clean_target = target
-                .trim_start_matches("Loopback: ")
-                .trim_start_matches("Mic: ");
-
-            if target.starts_with("Mic: ") {
-                if let Ok(inputs) = host.input_devices() {
-                    for dev in inputs {
-                        if let Ok(name) = dev.name() {
-                            if name.contains(clean_target) {
-                                selected_device = Some(dev);
-                                is_loopback_target = false;
-                                break;
-                            }
-                        }
-                    }
-                }
-            } else if let Ok(outputs) = host.output_devices() {
-                for dev in outputs {
-                    if let Ok(name) = dev.name() {
-                        if name.contains(clean_target) {
-                            selected_device = Some(dev);
-                            is_loopback_target = true;
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-
-        // 2. Fallback to default output (loopback) or default input
-        if selected_device.is_none() {
-            if prefer_loopback {
-                selected_device = host.default_output_device();
-                is_loopback_target = true;
-            }
-            if selected_device.is_none() {
-                selected_device = host.default_input_device();
-                is_loopback_target = false;
-            }
-        }
-
-        if let Some(device) = selected_device {
-            let dev_name = device
-                .name()
-                .unwrap_or_else(|_| "Unknown Device".to_string());
-
-            // On Windows WASAPI loopback: we open default_output_config or default_input_config
-            let config_res = if is_loopback_target {
-                device.default_output_config()
-            } else {
-                device.default_input_config()
-            };
-
-            if let Ok(config) = config_res {
-                self.sample_rate = config.sample_rate().0;
-                let channels = config.channels() as usize;
-                let buf_arc = self.sample_buffer.clone();
-
-                let err_fn = |err| eprintln!("Audio stream error: {err}");
-
-                let stream_res = match config.sample_format() {
-                    cpal::SampleFormat::F32 => device.build_input_stream(
-                        &config.into(),
-                        move |data: &[f32], _: &cpal::InputCallbackInfo| {
-                            write_samples_to_buffer(data, channels, &buf_arc);
-                        },
-                        err_fn,
-                        None,
-                    ),
-                    cpal::SampleFormat::I16 => device.build_input_stream(
-                        &config.into(),
-                        move |data: &[i16], _: &cpal::InputCallbackInfo| {
-                            let floats: Vec<f32> =
-                                data.iter().map(|&s| s as f32 / i16::MAX as f32).collect();
-                            write_samples_to_buffer(&floats, channels, &buf_arc);
-                        },
-                        err_fn,
-                        None,
-                    ),
-                    cpal::SampleFormat::U16 => device.build_input_stream(
-                        &config.into(),
-                        move |data: &[u16], _: &cpal::InputCallbackInfo| {
-                            let floats: Vec<f32> = data
-                                .iter()
-                                .map(|&s| (s as f32 - 32768.0) / 32768.0)
-                                .collect();
-                            write_samples_to_buffer(&floats, channels, &buf_arc);
-                        },
-                        err_fn,
-                        None,
-                    ),
-                    _ => Err(cpal::BuildStreamError::StreamConfigNotSupported),
-                };
-
-                if let Ok(stream) = stream_res {
-                    let _ = stream.play();
-                    self.stream = Some(stream);
-                    self.active_device_name = if is_loopback_target {
-                        format!("Loopback: {dev_name}")
-                    } else {
-                        format!("Mic: {dev_name}")
-                    };
-                    self.is_loopback = is_loopback_target;
-                    return;
-                }
-            }
-        }
-
-        self.active_device_name = "No Device Connected".to_string();
+    /// Starts from the saved device, falling back to the default if it is gone.
+    /// The saved choice is kept, so that it is tried again on the next launch.
+    pub fn start_configured(&mut self, saved_device: Option<&str>, prefer_loopback: bool) {
+        self.requested_device = saved_device.map(str::to_string);
+        self.prefer_loopback = prefer_loopback;
+        self.connect();
     }
 
-    /// Read latest samples directly from the audio capture buffer.
-    pub fn read_latest_samples(&mut self, _dt: f32) -> Vec<f32> {
-        if let Ok(guard) = self.sample_buffer.lock() {
-            guard.clone()
-        } else {
-            vec![0.0; 2048]
+    /// Switches to the chosen device. On failure the current capture keeps running.
+    pub fn select_device(&mut self, label: &str) -> Result<(), String> {
+        match self.open_labeled_device(label) {
+            Ok(()) => {
+                self.requested_device = Some(label.to_string());
+                self.last_error = None;
+                Ok(())
+            }
+            Err(err) => {
+                let message = format!("{label}: {err}");
+                self.last_error = Some(message.clone());
+                Err(message)
+            }
         }
+    }
+
+    /// Reconnects after the device is lost, such as when headphones are unplugged.
+    pub fn recover_lost_stream(&mut self) {
+        if self.stream_failed.swap(false, Ordering::Relaxed) {
+            self.stream = None;
+            self.active_device_name = NO_DEVICE_LABEL.to_string();
+        }
+
+        if self.stream.is_none() && self.last_connect_attempt.elapsed() >= RECONNECT_INTERVAL {
+            self.connect();
+        }
+    }
+
+    /// Latest mono samples, oldest first. Reads as silence when no audio is arriving.
+    pub fn read_latest_samples(&mut self) -> &[f32] {
+        if let Ok(mut ring) = self.ring.lock() {
+            ring.read_fresh(&mut self.read_buffer, Instant::now(), MAX_SAMPLE_AGE);
+        }
+        &self.read_buffer
+    }
+
+    fn connect(&mut self) {
+        self.last_connect_attempt = Instant::now();
+
+        let requested_device = self.requested_device.clone();
+        let mut error = None;
+
+        if let Some(label) = requested_device.as_deref() {
+            match self.open_labeled_device(label) {
+                Ok(()) => {
+                    self.last_error = None;
+                    return;
+                }
+                Err(err) => error = Some(format!("{label}: {err}. Using the default device.")),
+            }
+        }
+
+        if let Err(err) = self.open_default_device() {
+            error = Some(err);
+        }
+        self.last_error = error;
+    }
+
+    fn open_labeled_device(&mut self, label: &str) -> Result<(), String> {
+        let (name, is_loopback) = parse_device_label(label);
+        let device = self
+            .find_device(name, is_loopback)
+            .ok_or_else(|| "device not found".to_string())?;
+        self.open_device(&device, is_loopback)
+    }
+
+    fn open_default_device(&mut self) -> Result<(), String> {
+        if self.prefer_loopback {
+            if let Some(device) = self.host.default_output_device() {
+                if self.open_device(&device, true).is_ok() {
+                    return Ok(());
+                }
+            }
+        }
+
+        let device = self
+            .host
+            .default_input_device()
+            .ok_or_else(|| "No audio device available.".to_string())?;
+        self.open_device(&device, false)
+    }
+
+    fn find_device(&self, name: &str, is_loopback: bool) -> Option<Device> {
+        let mut devices: Box<dyn Iterator<Item = Device>> = if is_loopback {
+            Box::new(self.host.output_devices().ok()?)
+        } else {
+            Box::new(self.host.input_devices().ok()?)
+        };
+        devices.find(|dev| dev.name().is_ok_and(|dev_name| dev_name == name))
+    }
+
+    /// The running capture is replaced only once the new stream is playing.
+    fn open_device(&mut self, device: &Device, is_loopback: bool) -> Result<(), String> {
+        // On Windows WASAPI loopback: an input stream on an output device captures its mix
+        let supported_config = if is_loopback {
+            device.default_output_config()
+        } else {
+            device.default_input_config()
+        }
+        .map_err(|err| err.to_string())?;
+
+        let sample_format = supported_config.sample_format();
+        let stream_config = supported_config.config();
+        let ring = new_ring();
+        let failed = Arc::new(AtomicBool::new(false));
+
+        let stream = match sample_format {
+            SampleFormat::F32 => build_stream::<f32>(device, &stream_config, &ring, &failed),
+            SampleFormat::I16 => build_stream::<i16>(device, &stream_config, &ring, &failed),
+            SampleFormat::U16 => build_stream::<u16>(device, &stream_config, &ring, &failed),
+            _ => Err(BuildStreamError::StreamConfigNotSupported),
+        }
+        .map_err(|err| err.to_string())?;
+        stream.play().map_err(|err| err.to_string())?;
+
+        let dev_name = device
+            .name()
+            .unwrap_or_else(|_| "Unknown Device".to_string());
+
+        self.stream = Some(stream);
+        self.ring = ring;
+        self.stream_failed = failed;
+        self.sample_rate = stream_config.sample_rate.0;
+        self.active_device_name = device_label(&dev_name, is_loopback);
+        self.is_loopback = is_loopback;
+        Ok(())
     }
 }
 
-fn write_samples_to_buffer(data: &[f32], channels: usize, buffer_arc: &Arc<Mutex<Vec<f32>>>) {
-    if data.is_empty() || channels == 0 {
-        return;
+/// Splits a device label from the settings list into its name and whether it is loopback.
+pub fn parse_device_label(label: &str) -> (&str, bool) {
+    if let Some(name) = label.strip_prefix(MIC_PREFIX) {
+        (name, false)
+    } else {
+        (label.strip_prefix(LOOPBACK_PREFIX).unwrap_or(label), true)
     }
+}
 
-    let frames = data.len() / channels;
-    if let Ok(mut guard) = buffer_arc.lock() {
-        let target_len = guard.len();
-        if frames >= target_len {
-            // Overwrite buffer with downmixed mono audio
-            for i in 0..target_len {
-                let frame_idx = frames - target_len + i;
-                let mut sum = 0.0;
-                for c in 0..channels {
-                    sum += data[frame_idx * channels + c];
-                }
-                guard[i] = sum / channels as f32;
+fn device_label(name: &str, is_loopback: bool) -> String {
+    let prefix = if is_loopback {
+        LOOPBACK_PREFIX
+    } else {
+        MIC_PREFIX
+    };
+    format!("{prefix}{name}")
+}
+
+fn new_ring() -> Arc<Mutex<SampleRing>> {
+    Arc::new(Mutex::new(SampleRing::new(SAMPLE_CAPACITY)))
+}
+
+fn build_stream<T>(
+    device: &Device,
+    config: &StreamConfig,
+    ring: &Arc<Mutex<SampleRing>>,
+    failed: &Arc<AtomicBool>,
+) -> Result<Stream, BuildStreamError>
+where
+    T: SizedSample,
+    f32: FromSample<T>,
+{
+    let channels = config.channels as usize;
+    let ring = ring.clone();
+    let failed = failed.clone();
+
+    device.build_input_stream(
+        config,
+        move |data: &[T], _: &InputCallbackInfo| {
+            if let Ok(mut ring) = ring.lock() {
+                ring.push_interleaved(data, channels, Instant::now());
             }
-        } else {
-            // Shift existing and append new
-            guard.rotate_left(frames);
-            let start = target_len - frames;
-            for i in 0..frames {
-                let mut sum = 0.0;
-                for c in 0..channels {
-                    sum += data[i * channels + c];
-                }
-                guard[start + i] = sum / channels as f32;
-            }
-        }
-    }
+        },
+        move |err| {
+            eprintln!("Audio stream error: {err}");
+            failed.store(true, Ordering::Relaxed);
+        },
+        None,
+    )
 }

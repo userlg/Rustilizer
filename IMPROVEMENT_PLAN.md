@@ -38,7 +38,9 @@ Confirmados leyendo el código:
 - **Botón verde:** siempre maximiza y nunca restaura (`titlebar.rs:82`).
 - **Osciloscopio:** no es un Lissajous real. Compara dos mitades de la misma señal mono (`oscilloscope.rs:75-76`).
 
-**Falta confirmar con audio real:** el buffer no se vacía al dejar de recibir audio (`capture.rs:191`). Microsoft documenta que el loopback de WASAPI no entrega paquetes en silencio. Si se confirma, al pausar la música `has_sound()` sigue en `true` y la imagen sigue reaccionando a las últimas 4096 muestras. Eso anularía el trabajo de silencio que está sin confirmar, así que es la primera prioridad de audio.
+**Confirmado con audio real:** al cortar el audio de golpe, el buffer se queda congelado (`rms=0.00647`, `has_sound=true`, sin cambios durante 5 s). Se corrige en la tarea 1.1.
+
+**Encontrado en la misma prueba:** con sonido real pero bajo (`rms≈0.0015`), `has_sound()` da `false`, porque la puerta de ruido absoluta de `filter.rs` lo anula. Se aborda en la tarea 2.6.
 
 ## Opinión de ChatGPT
 
@@ -67,11 +69,11 @@ Tamaño: S (menos de 1 h), M (unas horas). Cada fase queda en su propio commit.
 
 ### Fase 1: captura fiable
 
-- [ ] **1.1** Reproducir el buffer obsoleto al pausar. Si se confirma, contar las muestras recibidas y devolver silencio tras unos 100 ms sin paquetes. Verificar reproduciendo y pausando música. M
-- [ ] **1.2** Pasar la frecuencia real del dispositivo al DSP y reconstruirlo al cambiar de dispositivo. Eliminar el selector de frecuencia y `config.sample_rate`. Test: el tono cae en su barra a 44.1 y 48 kHz. M
-- [ ] **1.3** Hacer que `start_capture` devuelva `Result`, conserve el stream anterior hasta tener el nuevo, compare nombres exactos y no arranque dos veces. Mostrar el error en Preferencias, porque `eprintln!` no se ve en release. M
-- [ ] **1.4** Detectar la pérdida del dispositivo desde `err_fn` y volver al dispositivo por defecto. Verificar desconectando unos auriculares. M
-- [ ] **1.5** Aligerar el callback: buffer circular, conversión sin `Vec` usando `cpal::Sample`, y lectura sobre un buffer reutilizable. Sin dependencias nuevas salvo que una medición lo justifique. Extraer funciones puras para probar la mezcla a mono y los valores extremos. M
+- [x] **1.1** Reproducir el buffer obsoleto al pausar. Confirmado. Devolver silencio tras 150 ms sin paquetes. Falta verificarlo en el exe reproduciendo y pausando música. M
+- [x] **1.2** Pasar la frecuencia real del dispositivo al DSP y reconstruirlo al cambiar de dispositivo. Eliminar el selector de frecuencia y `config.sample_rate`. Test: el tono cae en su barra a 44.1 y 48 kHz. M
+- [x] **1.3** Separar `start_configured` y `select_device`: devuelven o guardan el error, conservan el stream anterior hasta tener el nuevo, comparan nombres exactos y no arrancan dos veces. Mostrar el error en Preferencias, porque `eprintln!` no se ve en release. M
+- [x] **1.4** Detectar la pérdida del dispositivo desde `err_fn` y volver al dispositivo por defecto. Falta verificarlo en el exe desconectando unos auriculares. M
+- [x] **1.5** Aligerar el callback: buffer circular, conversión sin `Vec` usando `cpal::Sample`, y lectura sobre un buffer reutilizable. Sin dependencias nuevas salvo que una medición lo justifique. Extraer funciones puras para probar la mezcla a mono y los valores extremos. M
 
 ### Fase 2: DSP correcto
 
@@ -82,6 +84,8 @@ Depende de 1.2. Todas las tareas añaden tests con tonos y tiempos fijos.
 - [ ] **2.3** Basar el AGC, el ataque y la caída en `dt`. Test: mismo resultado a 30, 60 y 144 FPS, con tolerancia. M
 - [ ] **2.4** Detectar beats por flanco, con pausa mínima por tiempo e historial medido en segundos. Tests: un tono constante da 0 beats y un kick da 1. M
 - [ ] **2.5** Eliminar lo que nadie usa: `peak_hold`, `current_gain` y `CavaFilter::resize`. Corregir el comentario de "RMS" en `volume`, que no es RMS. S
+
+- [ ] **2.6** Evitar que el sonido bajo cuente como silencio: revisar la puerta de ruido absoluta y los umbrales de `has_sound()`. Test con un tono de `rms≈0.0015`. S
 
 ### Fase 3: visualizadores
 

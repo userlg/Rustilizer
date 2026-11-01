@@ -11,6 +11,22 @@ fn test_default_config_validity() {
 }
 
 #[test]
+fn test_existing_config_with_removed_sample_rate_still_loads() {
+    let json = serde_json::to_value(AppConfig {
+        theme: "aurora".to_string(),
+        ..Default::default()
+    })
+    .map(|mut value| {
+        value["sample_rate"] = 44100.into();
+        value
+    })
+    .expect("Serialization failed");
+
+    let cfg: AppConfig = serde_json::from_value(json).expect("Old config must still load");
+    assert_eq!(cfg.theme, "aurora");
+}
+
+#[test]
 fn test_config_json_serialization() {
     let cfg = AppConfig {
         theme: "aurora".to_string(),
