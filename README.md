@@ -1,49 +1,47 @@
-# 🦀 Rustilizer — Ultra-Performance Desktop Audio Visualizer
+# 🦀 Rustilizer — Desktop Audio Visualizer
 
 <p align="center">
   <img src="assets/icon.png" width="160" height="160" alt="Rustilizer Pro Icon" style="border-radius: 36px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);" />
 </p>
 
 <p align="center">
-  <b>A state-of-the-art, GPU-accelerated desktop music visualizer engineered with zero-cost Rust abstractions.</b><br/>
-  <i>Featuring WASAPI Loopback audio capture, SIMD FFT signal processing, 14 visualizer styles, and an Apple-inspired glassmorphic UI.</i>
+  <b>A GPU-rendered desktop music visualizer written in Rust.</b><br/>
+  <i>WASAPI loopback capture, FFT signal processing, 14 visualizer styles, and an Apple-inspired UI.</i>
 </p>
 
 <p align="center">
-  <a href="https://github.com"><img src="https://img.shields.io/badge/build-passing-brightgreen?style=for-the-badge&logo=rust" alt="Build Status" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=for-the-badge" alt="License" /></a>
   <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/rust-2021%20edition-orange?style=for-the-badge&logo=rust" alt="Rust 2021" /></a>
   <a href="#"><img src="https://img.shields.io/badge/platform-Windows%20x64-lightgrey?style=for-the-badge&logo=windows" alt="Platform" /></a>
-  <a href="#"><img src="https://img.shields.io/badge/framerate-60--144%2B%20FPS-purple?style=for-the-badge" alt="Framerate" /></a>
-  <a href="#"><img src="https://img.shields.io/badge/memory-%3C30%20MB%20RAM-success?style=for-the-badge" alt="Memory" /></a>
 </p>
 
 ---
 
-## ⚡ Overview & Vision
+## ⚡ Overview
 
-**Rustilizer** is the next-generation architectural evolution of real-time desktop audio visualization. Engineered from the ground up in **Rust**, it eliminates the runtime bloat, GC stutters, and interpreter overhead found in Python-based visualizers.
-
-Rustilizer fuses **low-level hardware audio streaming (WASAPI Loopback)** with **hardware-accelerated immediate mode graphics (`egui`/`eframe`)**, delivering an instant `<50ms` launch experience and silky-smooth rendering locked at your display's native refresh rate (up to 144Hz+).
+**Rustilizer** captures what your PC is playing through WASAPI loopback, analyzes it, and draws it with `egui`/`eframe` over OpenGL. It stays still when nothing is playing, and repaints at 10 Hz until the sound returns.
 
 ---
 
-## 🚀 Performance Benchmarks
+## 🚀 Measured Performance
 
-| Metric | Legacy EchoPy (Python + Qt6) | **Rustilizer (Pure Rust + eframe)** | Advancement |
-| :--- | :--- | :--- | :--- |
-| **Startup Time** | ~3.80 – 6.20 seconds | **< 0.045 seconds (Instant launch)** | **~100x Faster** |
-| **Binary Executable Size**| ~128 – 165 MB (PyInstaller bundle) | **~6.7 MB (Single standalone binary)** | **95% Smaller** |
-| **Runtime Memory (RAM)**| ~220 – 380 MB | **~24 – 32 MB** | **10x Leaner** |
-| **DSP Latency & Jitter** | 15 – 25 ms (Python GIL pauses) | **< 0.8 ms (Zero-allocation SIMD FFT)** | **Zero Latency** |
-| **Framerate Stability** | Micro-stutters during particle bursts | **Deterministic 60 / 120 / 144+ FPS** | **Fluid & Stable** |
-| **Executable Embedding** | Requires runtime asset unpack | **Embedded PE icon & manifest** | **Native Windows `.exe`** |
+Measured on one PC (Windows 10, 8 logical cores) with `Get-Process` over about 11 seconds. These are not guarantees for other machines.
+
+| Metric | Result |
+| :--- | :--- |
+| CPU with sound playing, 60 FPS limit | 12.5 - 12.9 % of one core |
+| CPU while idle, with no audio arriving | 1.4 - 1.8 % of one core |
+| Memory | 70 - 135 MB, varying between runs |
+| Release executable | 5.7 MB |
+| Memory allocations per frame on the audio path | 0, checked by `tests/alloc_tests.rs` |
+
+The bars are relative to the loudest recent audio, because of the automatic gain. They are not calibrated levels.
 
 ---
 
 ## 🎨 14 Visualizer Styles
 
-Rustilizer features an extensible plugin architecture implementing 14 handcrafted visualizers:
+Each visualizer implements the `Visualizer` trait, so a new one needs no other changes:
 
 1. **Spectrum Bars (LED Pro)** — Segmented LED columns with glassmorphic backplate, gravity-falloff peak caps, and rising convection embers.
 2. **Waveform (CRT Laser)** — Dual-pass laser oscilloscope beam with multi-layer neon aura, horizontal CRT scanline sweep, and reactive electron sparks.
@@ -55,7 +53,7 @@ Rustilizer features an extensible plugin architecture implementing 14 handcrafte
 8. **Hollow Knight (Abyss Void)** — Swaying Void tendrils, rotating runic abyss circle, sloshing SOUL vessel, and floating dream essence spores.
 9. **City of Tears (Rain & Spires)** — Gothic cathedral silhouette, audio-reactive falling rain, floor ripples, and central memorial fountain streams.
 10. **Silksong (Thread & Needle)** — Hornet's needle pendulum swaying with bass energy, horizontal vibrating silk resonance strings, and golden spores.
-11. **Oscilloscope (Lissajous)** — Classic X-Y harmonic phase trajectories with CRT phosphor persistence decay and reticle crosshairs.
+11. **Oscilloscope (Lissajous)** — Classic X-Y harmonic phase trajectories with reticle crosshairs, drawn from two halves of the mono signal.
 12. **Radial Bars (Sunburst)** — Segmented solar flare rays with pulsating outrun core.
 13. **Frequency Rings (Shockwave)** — Concentric harmonic ripple waves expanding on beat transients.
 14. **Audio Bezier Waves** — Multi-layered flowing harmonic ribbon waves with dynamic phase offsets.
@@ -89,7 +87,7 @@ Inspired by **Apple Human Interface Guidelines** and modern design engineering:
 - **Preferences Modal**: Access via `Ctrl+,` to switch between audio output loopback devices, microphones, FFT resolutions (512 – 4096), and target framerates.
 - **Transparent Background**: Enable it in Preferences to float the visualizer over your desktop.
 - **Instant Exit**: Exit the application at any time with `Ctrl + X` or the traffic light close button.
-- **Persistent Preferences**: State is automatically persisted to `%LOCALAPPDATA%\Rustilizer\config.json`.
+- **Persistent Preferences**: State is automatically persisted to `%APPDATA%\Rustilizer\Rustilizer\config\config.json`.
 
 ---
 
@@ -104,18 +102,20 @@ Inspired by **Apple Human Interface Guidelines** and modern design engineering:
 | `Ctrl + T` | Cycle to Next Color Theme |
 | `Ctrl + ,` | Open Audio & DSP Preferences Modal |
 | `ESC` | Dismiss Open Menus / Exit Fullscreen |
-| **Left Click & Drag** | Move frameless window freely across monitors |
+| **Drag the title bar** | Move the window |
+| **Double-click the title bar** | Maximize / restore |
+| **Drag a window edge** | Resize the window |
 
 ---
 
 ## 🏛️ System Architecture
 
-Rustilizer follows **Layered Clean Architecture** and **SOLID Design Principles**:
+Rustilizer is organized in layers, with the Strategy pattern for visualizers:
 
 ```mermaid
 graph TD
     subgraph Audio_Layer [Audio Capture & DSP]
-        WASAPI[CPAL WASAPI Loopback Engine] -->|Lock-Free Buffer| FFT[SIMD FFT & Hann Windowing]
+        WASAPI[CPAL WASAPI Loopback Engine] -->|Wait-Free SPSC Queue| FFT[FFT & Hann Windowing]
         FFT --> CAVA[CAVA Filter & Dynamic AGC]
         CAVA --> Metrics[AudioMetrics Extractor]
     end
@@ -126,7 +126,7 @@ graph TD
         Themes[ThemeManager - 12 Palettes]
     end
 
-    subgraph Plugin_Layer [Strategy Pattern Visualizer Plugins]
+    subgraph Plugin_Layer [Strategy Pattern Visualizers]
         Factory[VisualizerFactory]
         Trait[Visualizer Trait]
         Factory --> Trait
@@ -134,7 +134,7 @@ graph TD
     end
 
     subgraph UI_Layer [Presentation Layer]
-        Window[Frameless Glass Window]
+        Window[Frameless Window]
         HUD[Quick Controls HUD]
         Settings[Preferences Modal]
     end
@@ -149,30 +149,24 @@ graph TD
 ## 🛠️ Building from Source
 
 ### Prerequisites
-- [Rust Toolchain (rustc 1.80+)](https://rustup.rs/)
+- [Rust toolchain](https://rustup.rs/) (last built with rustc 1.88.0)
 - Windows 10/11 x64
 
-### 1. Clone the Repository
-```bash
-git clone https://github.com/your-username/Rustilizer.git
-cd Rustilizer
-```
-
-### 2. Run in Development Mode
+### 1. Run in Development Mode
 ```bash
 cargo run
 ```
 
-### 3. Run Automated Test Suites
+### 2. Run the Tests
 ```bash
 cargo test
 ```
 
-### 4. Build Optimized Production Executable
+### 3. Build the Release Executable
 ```bash
 cargo build --release
 ```
-The compiled, standalone executable with embedded high-resolution icons will be placed at:
+The standalone executable, with its icon embedded, is placed at:
 ```
 target/release/rustilizer.exe
 ```

@@ -1,23 +1,23 @@
 # Rustilizer — Project Context
 
 ## Overview
-**Rustilizer** is a high-performance, real-time desktop music visualizer written in pure **Rust**. It represents the modern architectural evolution of EchoPy, delivering instant launch, zero GC latency, GPU-accelerated rendering, and native WASAPI audio loopback.
+**Rustilizer** is a high-performance, real-time desktop music visualizer written in pure **Rust**. It represents the modern architectural evolution of EchoPy, with GPU rendering and native WASAPI audio loopback.
 
 ## Tech Stack
-- **Language**: Rust 2021 Edition (rustc 1.88+)
-- **GUI & Graphics**: `eframe` / `egui` (Hardware-accelerated immediate mode rendering via Glow/WGPU)
+- **Language**: Rust 2021 Edition (last built with rustc 1.88.0)
+- **GUI & Graphics**: `eframe` / `egui` (Hardware-accelerated immediate mode rendering via Glow)
 - **Audio Capture**: `cpal` (Native Windows WASAPI Loopback with multichannel downmixing)
-- **Signal Processing (DSP)**: `rustfft` (SIMD FFT), Hann windowing, CAVA exponential decay filter, AGC
-- **Configuration & Persistence**: `serde`, `serde_json`, `directories` (%LOCALAPPDATA%/Rustilizer/config.json)
-- **Windows Integration**: `winres` (Embedded multi-resolution .ico and high-DPI manifest)
+- **Signal Processing (DSP)**: `rustfft`, Hann windowing, CAVA exponential decay filter, AGC
+- **Configuration & Persistence**: `serde`, `serde_json`, `directories` (%APPDATA%/Rustilizer/Rustilizer/config/config.json)
+- **Windows Integration**: `winres` (Embedded multi-resolution .ico). DPI awareness is set at runtime by winit, not by a manifest
 
 ## Architecture & Design System
 - **Layered Clean Architecture**:
-  - `audio`: Audio capture, lock-free ring buffer, FFT transform, CAVA smoothing, multi-band metrics.
+  - `audio`: Audio capture, wait-free queue from the audio thread (`rtrb`), FFT transform, CAVA smoothing, multi-band metrics.
   - `theme`: Palette management with dynamic gradient interpolation and ambient glow colors.
   - `visualizers`: Extensible plugin system (Strategy Pattern via `Visualizer` trait).
-  - `ui`: Glassmorphic titlebar with Apple macOS traffic lights, floating frosted glass quick HUD, segmented settings modal with sidebar, Emil Kowalski design engineering micro-interactions.
-  - `config`: Persistent user preferences (%LOCALAPPDATA%/Rustilizer/config.json).
+  - `ui`: Glassmorphic titlebar with Apple macOS traffic lights, floating frosted glass quick HUD, settings modal, Emil Kowalski design engineering micro-interactions.
+  - `config`: Persistent user preferences (%APPDATA%/Rustilizer/Rustilizer/config/config.json).
 
 ## Design System & Polish
 - **Apple Human Interface Guidelines (HIG)**: Translucent glassmorphism, subtle 1px specular lighting borders, refined typography hierarchy, and traffic light window controls.

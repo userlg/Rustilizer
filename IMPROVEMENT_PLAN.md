@@ -1,8 +1,10 @@
 # Rustilizer: plan de mejora
 
-Fecha: 2026-11-01. Revisión propia más consulta independiente a ChatGPT (Codex CLI 0.166). Todavía no se ha cambiado código.
+Fecha: 2026-11-01. Revisión propia más consulta independiente a ChatGPT (Codex CLI 0.166). Se aplica a `D:\Projects\RUST\Rustilizer`, rama `improvement/phase-0`. Estado actualizado al commit `5443e48`.
 
-## Punto de partida
+`[x]` significa implementado. Lo que solo se puede comprobar con audio y ventana reales está en [Comprobación manual](#comprobación-manual) y sigue sin verificar.
+
+## Punto de partida (antes de aplicar el plan)
 
 - **Tests:** los 9 pasan, pero solo cubren lo básico. Un tono de 100 Hz se da por bueno con `bass > 0.0`.
 - **Calidad:** 28 avisos de Clippy y 115 diferencias de `cargo fmt`.
@@ -79,41 +81,90 @@ Tamaño: S (menos de 1 h), M (unas horas). Cada fase queda en su propio commit.
 
 Depende de 1.2. Todas las tareas añaden tests con tonos y tiempos fijos.
 
-- [ ] **2.1** Calcular las bandas en Hz según la frecuencia real y precalcular los rangos de bins. Excluir el DC e interpolar las barras graves que hoy se duplican. M
-- [ ] **2.2** Hacer que más `smoothing` signifique más suavizado, y que afecte a la caída. Reajustar el valor por defecto a ojo, porque cambia el aspecto. S
-- [ ] **2.3** Basar el AGC, el ataque y la caída en `dt`. Test: mismo resultado a 30, 60 y 144 FPS, con tolerancia. M
-- [ ] **2.4** Detectar beats por flanco, con pausa mínima por tiempo e historial medido en segundos. Tests: un tono constante da 0 beats y un kick da 1. M
-- [ ] **2.5** Eliminar lo que nadie usa: `peak_hold`, `current_gain` y `CavaFilter::resize`. Corregir el comentario de "RMS" en `volume`, que no es RMS. S
+- [x] **2.1** Calcular las bandas en Hz según la frecuencia real y precalcular los rangos de bins. Excluir el DC e interpolar las barras graves que hoy se duplican. M
+- [x] **2.2** Hacer que más `smoothing` signifique más suavizado, y que afecte a la caída. Reajustar el valor por defecto a ojo, porque cambia el aspecto. Falta la valoración visual. S
+- [x] **2.3** Basar el AGC, el ataque y la caída en `dt`. Test: mismo resultado a 30, 60 y 144 FPS, con tolerancia. M
+- [x] **2.4** Detectar beats por flanco, con pausa mínima por tiempo e historial medido en segundos. Tests: un tono constante da como máximo 1 beat y un tren de 10 kicks da 9 o 10, a 30, 60 y 144 FPS. M
+- [x] **2.5** Eliminar lo que nadie usa: `peak_hold`, `current_gain` y `CavaFilter::resize`. Corregir el comentario de "RMS" en `volume`, que no es RMS. S
 
-- [ ] **2.6** Evitar que el sonido bajo cuente como silencio: revisar la puerta de ruido absoluta y los umbrales de `has_sound()`. Test con un tono de `rms≈0.0015`. S
+- [x] **2.6** Evitar que el sonido bajo cuente como silencio: revisar la puerta de ruido absoluta y los umbrales de `has_sound()`. Test con un tono de `rms≈0.0015`. S
 
 ### Fase 3: visualizadores
 
 Depende de 2.3 y 2.4.
 
-- [ ] **3.1** Pasar la amortiguación de `particles` a tiempo: `drag.powf(dt * 60.0)`. S
-- [ ] **3.2** Limitar la creación de anillos y ondas por tiempo en `frequency_rings` y `circular`. S
+- [x] **3.1** Pasar la amortiguación de `particles` a tiempo: `drag.powf(dt * 60.0)`. S
+- [x] **3.2** Limitar la creación de anillos y ondas por tiempo en `frequency_rings` y `circular`. S
 - [ ] **3.3** Dar al osciloscopio L/R reales mediante `AudioMetrics.left/right` y la captura, para que sea un Lissajous de verdad. M
 
 ### Fase 4: configuración y ventana
 
-- [ ] **4.1** `#[serde(default)]` ya está hecho. Falta `AppConfig::validate()` (FFT en lista permitida, rangos en gain y smoothing), con ruta inyectable para tests. Escritura atómica con archivo temporal y renombrado. M
-- [ ] **4.2** Aplicar `fps_limit` con `request_repaint_after`. `background_opacity` y `background_image_path` ya se eliminaron al añadir el fondo transparente. S
-- [ ] **4.3** Aplicar `is_fullscreen` al arrancar y hacer que el botón verde alterne. Comprobar que la ventana sin marco se puede redimensionar y, si no, añadir `BeginResize`. S
-- [ ] **4.4** Listar dispositivos al abrir Preferencias, no en cada frame. No repintar con la ventana minimizada. S
+- [x] **4.1** `#[serde(default)]` ya está hecho. Falta `AppConfig::validate()` (FFT en lista permitida, rangos en gain y smoothing), con ruta inyectable para tests. Escritura atómica con archivo temporal y renombrado. M
+- [x] **4.2** Aplicar `fps_limit` con `request_repaint_after`. `background_opacity` y `background_image_path` ya se eliminaron al añadir el fondo transparente. S
+- [x] **4.3** Aplicar `is_fullscreen` al arrancar y hacer que el botón verde alterne. Comprobar que la ventana sin marco se puede redimensionar y, si no, añadir `BeginResize`. S
+- [x] **4.4** Listar dispositivos al abrir Preferencias, no en cada frame. No repintar con la ventana minimizada. S
 - [ ] **4.5** Separar los atajos en una función pura de entrada a acciones, con tests. Probar en la app si Ctrl+V funciona con el portapapeles vacío (sin comprobar). S
 
 ### Fase 5: documentación fiel
 
-- [ ] **5.1** Medir arranque, RAM y tiempo de DSP con un método repetible, y publicar solo esas cifras. S
-- [ ] **5.2** Corregir el README y `PROJECT_CONTEXT.md`:
+- [x] **5.1** Medir CPU y RAM con un método repetible, y publicar solo esas cifras. El arranque no se midió y se quitó del README. S
+- [x] **5.2** Corregir el README y `PROJECT_CONTEXT.md`:
   - Ruta real de la configuración: `%APPDATA%\Rustilizer\Rustilizer\config\config.json`.
   - Quitar lo falso: "lock-free", "zero-allocation", "Zero Latency", WGPU, manifiesto high-DPI, barra lateral en Preferencias y persistencia de fósforo.
   - Quitar la insignia "build passing", que no apunta a nada, y las de rendimiento sin medir.
   - Corregir la URL de clonado y unificar la versión de Rust (dice 1.80 y 1.88).
   S
-- [ ] **5.3** Registrar las decisiones en `AUDIT_LOG.md`. S
+- [x] **5.3** Registrar las decisiones en `AUDIT_LOG.md`. S
 - [ ] **5.4** Cuando exista un remoto, añadir CI en Windows con fmt, clippy y test. S
+
+## Revisión senior (ChatGPT, rol de desarrollador con 15 años)
+
+Cada hallazgo se comprobó antes de aceptarlo. Los tests citados están en `tests/`.
+
+### Aceptados
+
+| Hallazgo | Evidencia | Cambio | Comprobación |
+| :--- | :--- | :--- | :--- |
+| Mutex en el callback de audio | La [documentación de cpal](https://docs.rs/cpal/0.15.3) describe un hilo dedicado de alta prioridad; [rtrb](https://docs.rs/rtrb) es wait-free | Cola `rtrb` | `capture_tests`, `alloc_tests` |
+| Faltan formatos de muestra | `open_device` solo aceptaba tres | I8, I32, U8, U32 y F64 | `test_ring_converts_integer_formats_to_full_scale` |
+| Se consulta WASAPI en cada frame con Preferencias abierto | Lectura de `settings_dialog.rs` | Lista al abrir | Manual |
+| Bandas, DC y barras duplicadas | Medidos arriba | Rangos en Hz | `test_each_tone_activates_only_its_own_band`, `test_dc_offset_alone_is_silent` |
+| Dependencia de los FPS | Medida arriba | Constantes de tiempo | `test_bars_respond_the_same_at_any_frame_rate` |
+| Repintado sin límite | La [documentación de egui](https://docs.rs/egui/0.29.1) recomienda `request_repaint_after` para evitar redibujados | `next_repaint_delay` | `window_tests`; de 11-13 % a 1,4-1,8 % de un núcleo sin audio |
+| Ventana sin bordes para redimensionar | `decorations(false)` sin `BeginResize` | `window_resize.rs` | `window_tests` y manual |
+| Guardado no atómico y errores ignorados | `let _ = config.save()` | Temporal y renombrado, errores visibles | `config_tests` |
+| Valores inválidos en la configuración | Sin validación | `validated()` | `test_load_replaces_values_the_app_cannot_use` |
+| El release pasaba sin recursos | `build.rs` solo avisaba | Falla en release | Lectura |
+| README con cifras sin base | 70-135 MB medidos contra 24-32 MB anunciados | Solo cifras medidas | Este plan |
+
+### Rechazados
+
+| Hallazgo | Motivo |
+| :--- | :--- |
+| Identificador estable de dispositivo | cpal 0.15.3 solo ofrece `name()` |
+| Manifiesto DPI | winit activa per-monitor v2 en tiempo de ejecución. Solo se corrigió la documentación |
+| Reintentos en bucle tras fallback | Sobran con un stream activo. Sí se añadió volver al dispositivo elegido cada 2 s |
+| Calibrar las barras en dB | El AGC las normaliza. Se documentan como relativas |
+| Proteger `process` de un slice vacío | La app no llega a ese caso, y el código ya no falla con él |
+| Optimizar el dibujado | Sin medición que lo señale como cuello de botella. El propio revisor pedía medir antes |
+| Cambiar Ctrl+X y Ctrl+V | Decisión del dueño, no un fallo |
+| Añadir más opciones a la interfaz | El dueño la quiere simple |
+| Snap Layouts | Solo Windows 11, y el equipo usa Windows 10 |
+| Citar a Microsoft sobre el silencio del loopback | La página citada no lo dice. El comportamiento se apoya en una medición propia |
+
+No se pudo confirmar el artículo de Ross Bencina sobre audio en tiempo real que citó el revisor (la descarga falló), así que el cambio no se apoya en él.
+
+## Comprobación manual
+
+Sin verificar: requiere música real y uso de la ventana.
+
+- [ ] La animación sigue la música, se detiene al pausar y vuelve al reanudar.
+- [ ] Las barras tienen buen aspecto con el suavizado por defecto (0.25).
+- [ ] Los efectos de beat (anillos, onda circular) siguen el ritmo.
+- [ ] La ventana se redimensiona por bordes y esquinas, sin robar clics a los botones.
+- [ ] El botón verde y el doble clic en el título alternan maximizar.
+- [ ] Desconectar y reconectar unos auriculares vuelve al dispositivo elegido.
+- [ ] Sin sonido, el indicador muestra cerca de 10 FPS, y al volver el sonido sube al límite.
 
 ## Decisiones tomadas
 

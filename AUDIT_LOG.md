@@ -29,5 +29,10 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 - **Transparent Background**: Added a Preferences option. It replaces `background_opacity` and `background_image_path`, which nothing read.
 - **Icon**: Replaced the metallic crab with a flat design inspired by a musical measure. The concept and palette came from ChatGPT; the image was generated through Codex's Runway connector by the `gemini-3-pro-image` model.
 
-
-
+## 2026-11-01 - Senior Review Applied
+- **Review**: ChatGPT reviewed the project in the role of a senior developer. Each finding was checked against the code, a measurement or the library's documentation before acting on it. Accepted and rejected findings are in `IMPROVEMENT_PLAN.md`.
+- **Audio Queue**: Replaced the mutex in the audio callback with `rtrb`, because cpal runs the callback on a dedicated high-priority thread and a lock there can wait on the UI.
+- **Beat Detection**: Compares raw bass bars with their recent average, because the smoothed bars fall too slowly to show the gap between two kicks. Caught by a kick-train test.
+- **Repaint**: Honours `fps_limit` and drops to 10 Hz when idle. The FPS pill shows about 10 during silence, which is expected.
+- **Setting Renamed**: `smoothing` became `bar_smoothing`, because the old values meant the opposite and must not be read with the new meaning.
+- **Measurement Correction**: An earlier CPU figure labelled as silence was probably taken with audio playing. The idle figures now come from builds without capture.
