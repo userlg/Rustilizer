@@ -36,3 +36,4 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 - **Repaint**: Honours `fps_limit` and drops to 10 Hz when idle. The FPS pill shows about 10 during silence, which is expected.
 - **Setting Renamed**: `smoothing` became `bar_smoothing`, because the old values meant the opposite and must not be read with the new meaning.
 - **Measurement Correction**: An earlier CPU figure labelled as silence was probably taken with audio playing. The idle figures now come from builds without capture.
+- **Icon**: Replaced the bars and curve with a musical staff and a beamed note, as the owner asked. Codex has no image tool with this account, so ChatGPT proposed three SVG drawings, and its recommended one was refined by hand for legibility at small sizes. The source is `assets/icon.svg`.

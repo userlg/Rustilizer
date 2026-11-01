@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="icon-shape"><rect width="1024" height="1024" rx="224"/></clipPath>
+    <g id="staff-line"><path d="M-40 560 C260 400 620 720 1064 500"/></g>
+    <g id="beamed-notes">
+      <ellipse cx="322" cy="730" rx="112" ry="82" transform="rotate(-22 322 730)"/>
+      <ellipse cx="682" cy="650" rx="112" ry="82" transform="rotate(-22 682 650)"/>
+      <rect x="392" y="280" width="46" height="430"/>
+      <rect x="752" y="200" width="46" height="430"/>
+      <path d="M392 262 L798 176 L798 296 L392 382 Z"/>
+    </g>
+  </defs>
+  <g clip-path="url(#icon-shape)">
+    <rect width="1024" height="1024" fill="#0B0D14"/>
+    <g fill="none" stroke="#A77BFF" stroke-width="26" stroke-linecap="round">
+      <use href="#staff-line" y="-136"/>
+      <use href="#staff-line" y="-68"/>
+      <use href="#staff-line"/>
+      <use href="#staff-line" y="68"/>
+      <use href="#staff-line" y="136"/>
+    </g>
+    <use href="#beamed-notes" fill="#0B0D14" stroke="#0B0D14" stroke-width="56" stroke-linejoin="round"/>
+    <use href="#beamed-notes" fill="#35E5F2"/>
+  </g>
+</svg>
