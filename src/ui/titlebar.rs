@@ -1,6 +1,6 @@
 use crate::theme::ColorTheme;
 use crate::utils::with_alpha;
-use egui::{Align, Color32, Context, Layout, Rect, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Align, Color32, Context, Layout, Pos2, Rect, RichText, Sense, Stroke, Ui, Vec2};
 
 pub struct TitleBar;
 
@@ -40,7 +40,7 @@ impl TitleBar {
                 let btn_spacing = 8.0;
 
                 // Close Button (Red)
-                let close_pos = ui.cursor().min + Vec2::new(btn_radius, 0.0);
+                let close_pos = Pos2::new(ui.cursor().min.x + btn_radius, rect.center().y);
                 let close_rect = Rect::from_center_size(close_pos, Vec2::splat(btn_radius * 2.2));
                 let close_resp = ui.allocate_rect(close_rect, Sense::click());
                 let close_color = if close_resp.hovered() {
@@ -57,7 +57,7 @@ impl TitleBar {
                 ui.add_space(btn_spacing);
 
                 // Minimize Button (Yellow)
-                let min_pos = ui.cursor().min + Vec2::new(btn_radius, 0.0);
+                let min_pos = Pos2::new(ui.cursor().min.x + btn_radius, rect.center().y);
                 let min_rect = Rect::from_center_size(min_pos, Vec2::splat(btn_radius * 2.2));
                 let min_resp = ui.allocate_rect(min_rect, Sense::click());
                 let min_color = if min_resp.hovered() {
@@ -73,7 +73,7 @@ impl TitleBar {
                 ui.add_space(btn_spacing);
 
                 // Maximize Button (Green)
-                let max_pos = ui.cursor().min + Vec2::new(btn_radius, 0.0);
+                let max_pos = Pos2::new(ui.cursor().min.x + btn_radius, rect.center().y);
                 let max_rect = Rect::from_center_size(max_pos, Vec2::splat(btn_radius * 2.2));
                 let max_resp = ui.allocate_rect(max_rect, Sense::click());
                 let max_color = if max_resp.hovered() {
@@ -104,7 +104,10 @@ impl TitleBar {
 
                 // FPS Pill Badge
                 ui.add_space(8.0);
-                let fps_rect = Rect::from_min_size(ui.cursor().min, Vec2::new(52.0, 18.0));
+                let fps_rect = Rect::from_min_size(
+                    Pos2::new(ui.cursor().min.x, rect.center().y - 9.0),
+                    Vec2::new(52.0, 18.0),
+                );
                 ui.painter()
                     .rect_filled(fps_rect, 9.0, with_alpha(theme.surface, 120));
                 ui.painter().rect_stroke(
@@ -125,7 +128,7 @@ impl TitleBar {
                 let drag_space = ui.available_width();
                 if drag_space > 0.0 {
                     let drag_rect = Rect::from_min_size(
-                        ui.cursor().min,
+                        Pos2::new(ui.cursor().min.x, rect.top()),
                         Vec2::new(drag_space, titlebar_height),
                     );
                     let resp = ui.allocate_rect(drag_rect, Sense::click_and_drag());
