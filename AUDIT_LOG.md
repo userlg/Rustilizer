@@ -44,3 +44,7 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 - **Mirror**: Spectrum Bars and Fire Storm place the bass in the center. Per-bar normalization was rejected because it invents movement in bands with little content.
 - **AGC Floor**: Raised to 0.002, because the boost would otherwise turn faint hiss into tall bars.
 - **Result on the same recording**: Every visualizer's centroid is within 0.08 of the center. Hollow Knight, Synthwave and Matrix Rain needed no mirror.
+
+## 2026-11-02 - Ctrl+V With Any Clipboard
+- **Problem**: egui-winit 0.29.1 turns Ctrl+V into a paste and sends nothing if the clipboard has no text, so the shortcut only worked with text copied.
+- **Fix**: `PasteShortcut` also accepts the key's release, which always arrives, and fires once per press. With no text in the clipboard, the style changes on release instead of on press.

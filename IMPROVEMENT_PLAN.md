@@ -103,7 +103,7 @@ Depende de 2.3 y 2.4.
 - [x] **4.2** Aplicar `fps_limit` con `request_repaint_after`. `background_opacity` y `background_image_path` ya se eliminaron al añadir el fondo transparente. S
 - [x] **4.3** Aplicar `is_fullscreen` al arrancar y hacer que el botón verde alterne. Comprobar que la ventana sin marco se puede redimensionar y, si no, añadir `BeginResize`. S
 - [x] **4.4** Listar dispositivos al abrir Preferencias, no en cada frame. No repintar con la ventana minimizada. S
-- [ ] **4.5** Separar los atajos en una función pura de entrada a acciones, con tests. Probar en la app si Ctrl+V funciona con el portapapeles vacío (sin comprobar). S
+- [ ] **4.5** Separar los atajos en una función pura de entrada a acciones, con tests. Ctrl+V ya funciona con cualquier contenido en el portapapeles (`PasteShortcut`). S
 
 ### Fase 5: documentación fiel
 

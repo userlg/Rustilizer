@@ -1,7 +1,7 @@
 use crate::audio::{AudioCaptureManager, DspProcessor};
 use crate::config::AppConfig;
 use crate::theme::ThemeManager;
-use crate::ui::{handle_window_resize, QuickMenu, SettingsDialog, TitleBar};
+use crate::ui::{handle_window_resize, PasteShortcut, QuickMenu, SettingsDialog, TitleBar};
 use crate::utils::{background_alpha, with_alpha};
 use crate::visualizers::VisualizerFactory;
 use egui::{CentralPanel, Context, Key, ViewportCommand};
@@ -40,6 +40,7 @@ pub struct RustilizerApp {
     fps_timer: Instant,
     last_sound: Instant,
     preferences_error: Option<String>,
+    paste_shortcut: PasteShortcut,
 }
 
 impl RustilizerApp {
@@ -78,6 +79,7 @@ impl RustilizerApp {
             fps_timer: Instant::now(),
             last_sound: Instant::now(),
             preferences_error,
+            paste_shortcut: PasteShortcut::default(),
         }
     }
 
@@ -109,14 +111,7 @@ impl RustilizerApp {
         }
 
         // Ctrl+V: Next Visualizer Style
-        // Note: egui/winit intercepts Ctrl+V as Event::Paste before generating Key::V
-        let is_paste = !wants_keyboard
-            && (input
-                .events
-                .iter()
-                .any(|e| matches!(e, egui::Event::Paste(_)))
-                || (is_ctrl && input.key_pressed(Key::V)));
-        if is_paste {
+        if self.paste_shortcut.fired(&input.events) && !wants_keyboard {
             self.visualizers.next();
             self.config.visualizer_style = self.visualizers.current_id().to_string();
         }
