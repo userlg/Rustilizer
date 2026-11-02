@@ -1,5 +1,6 @@
 use rustilizer::audio::AudioMetrics;
 use rustilizer::theme::ThemeManager;
+use rustilizer::visualizers::matrix_rain::MATRIX_GLYPHS;
 use rustilizer::visualizers::{Visualizer, VisualizerFactory};
 
 #[test]
@@ -16,6 +17,17 @@ fn test_matrix_retro_palette_is_green() {
 
     assert_eq!(theme.id, "matrix_retro");
     assert!(theme.primary.g() > theme.primary.r() && theme.primary.g() > theme.primary.b());
+}
+
+#[test]
+fn test_matrix_glyphs_exist_in_the_font() {
+    let ctx = egui::Context::default();
+    let _ = ctx.run(egui::RawInput::default(), |_| {});
+
+    let font = egui::FontId::monospace(14.0);
+    for glyph in MATRIX_GLYPHS.chars() {
+        assert!(ctx.fonts(|fonts| fonts.has_glyph(&font, glyph)), "{glyph}");
+    }
 }
 
 #[test]

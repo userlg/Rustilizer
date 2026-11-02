@@ -5,6 +5,9 @@ use crate::utils::{chance_for_frame, lerp_color, with_alpha};
 use egui::{FontId, Painter, Pos2, Rect, Stroke, Ui};
 use rand::Rng;
 
+/// Only characters in egui's monospace font. Any other one is drawn as an empty box.
+pub const MATRIX_GLYPHS: &str = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ#$%&*+<>=?@";
+
 struct Column {
     x_norm: f32,
     y: f32,
@@ -26,9 +29,7 @@ impl Default for MatrixRainVisualizer {
 
 impl MatrixRainVisualizer {
     pub fn new() -> Self {
-        let glyph_set: Vec<char> = "0123456789ABCDEFｦｱｳｴｵｶｷｹｺｻｼｽｾｿﾀﾂﾃﾅﾆﾇﾈﾊﾋﾎﾏﾐﾑﾒﾓﾔﾕﾗﾘﾜ"
-            .chars()
-            .collect();
+        let glyph_set: Vec<char> = MATRIX_GLYPHS.chars().collect();
         let mut rng = rand::thread_rng();
 
         let num_cols = 48;
