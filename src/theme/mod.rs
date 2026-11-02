@@ -1,7 +1,7 @@
 pub mod palette;
 
 use egui::Color32;
-pub use palette::ColorTheme;
+pub use palette::{ColorTheme, PHOSPHOR_BRIGHT, PHOSPHOR_DIM, PHOSPHOR_LEAD, PHOSPHOR_MID};
 
 pub struct ThemeManager {
     themes: Vec<ColorTheme>,
@@ -208,6 +208,18 @@ impl ThemeManager {
                     Color32::from_rgb(42, 157, 143),
                     Color32::from_rgb(224, 251, 252),
                 ],
+            },
+            ColorTheme {
+                id: "matrix_retro",
+                name: "Matrix Retro",
+                primary: PHOSPHOR_BRIGHT,
+                secondary: PHOSPHOR_LEAD,
+                accent: PHOSPHOR_MID,
+                background: Color32::from_rgb(2, 10, 4),
+                surface: Color32::from_rgba_premultiplied(8, 28, 12, 210),
+                glow: Color32::from_rgba_premultiplied(51, 255, 51, 110),
+                text: PHOSPHOR_LEAD,
+                gradient_stops: vec![PHOSPHOR_DIM, PHOSPHOR_MID, PHOSPHOR_BRIGHT, PHOSPHOR_LEAD],
             },
         ];
 

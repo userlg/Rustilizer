@@ -1,8 +1,8 @@
 use super::Visualizer;
 use crate::audio::AudioMetrics;
-use crate::theme::ColorTheme;
-use crate::utils::{chance_for_frame, with_alpha};
-use egui::{Color32, FontId, Painter, Pos2, Rect, Stroke, Ui};
+use crate::theme::{ColorTheme, PHOSPHOR_BRIGHT, PHOSPHOR_DIM, PHOSPHOR_LEAD, PHOSPHOR_MID};
+use crate::utils::{chance_for_frame, lerp_color, with_alpha};
+use egui::{FontId, Painter, Pos2, Rect, Stroke, Ui};
 use rand::Rng;
 
 struct Column {
@@ -62,7 +62,7 @@ impl Visualizer for MatrixRainVisualizer {
     }
 
     fn description(&self) -> &'static str {
-        "Cyberpunk digital matrix streams with audio-accelerated drop velocity and glowing HUD."
+        "Retro green phosphor matrix streams with audio-accelerated drop velocity and corner HUD."
     }
 
     fn reset(&mut self) {
@@ -107,15 +107,15 @@ impl Visualizer for MatrixRainVisualizer {
         _ui: &mut Ui,
         painter: &Painter,
         rect: Rect,
-        theme: &ColorTheme,
+        _theme: &ColorTheme,
         _audio: &AudioMetrics,
     ) {
         let font_id = FontId::monospace(14.0);
         let char_h = 16.0;
 
-        // Draw Cyberpunk Corner HUD frames
+        // Draw Corner HUD frames
         let hud_size = 28.0;
-        let hud_stroke = Stroke::new(2.0, theme.accent);
+        let hud_stroke = Stroke::new(2.0, PHOSPHOR_MID);
         // Top-Left
         painter.line_segment(
             [
@@ -187,17 +187,18 @@ impl Visualizer for MatrixRainVisualizer {
                     let pos = Pos2::new(x, y);
 
                     if c_idx == 0 {
-                        // Glowing white lead character
+                        // Glowing lead character
                         painter.text(
                             pos,
                             egui::Align2::CENTER_CENTER,
                             ch.to_string(),
                             font_id.clone(),
-                            Color32::WHITE,
+                            PHOSPHOR_LEAD,
                         );
                     } else {
                         let fade = 1.0 - (c_idx as f32 / col.length as f32);
-                        let color = with_alpha(theme.primary, (fade * 220.0) as u8);
+                        let trail = lerp_color(PHOSPHOR_DIM, PHOSPHOR_BRIGHT, fade);
+                        let color = with_alpha(trail, (fade * 220.0) as u8);
                         painter.text(
                             pos,
                             egui::Align2::CENTER_CENTER,

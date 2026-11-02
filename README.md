@@ -48,7 +48,7 @@ Each visualizer implements the `Visualizer` trait, so a new one needs no other c
 3. **Circular Spectrum (Cyber Dial)** — Radial frequency analyzer with rotating calibration ticks, central reactor orb, and explosive bass shockwaves.
 4. **Synthwave Outrun 3D** — 3D perspective scrolling neon wireframe grid, audio-reactive mountain skyline, and retro sun with horizontal slit cuts.
 5. **Particle Cosmos** — Physics-based gravitational singularity with trailing embers and audio-driven repulsion shockwaves on bass kicks.
-6. **Matrix Cyber Rain** — Cyberpunk digital glyph streams with frequency-accelerated drop velocity and corner HUD reticles.
+6. **Matrix Cyber Rain** — Retro green phosphor glyph streams with frequency-accelerated drop velocity and corner HUD reticles.
 7. **Fire Storm** — Thermal flame columns, strongest bass in the center, with turbulent upward draft particles and floating ember sparks.
 8. **Hollow Knight (Abyss Void)** — Swaying Void tendrils, rotating runic abyss circle, sloshing SOUL vessel, and floating dream essence spores.
 9. **City of Tears (Rain & Spires)** — Gothic cathedral silhouette, audio-reactive falling rain, floor ripples, and central memorial fountain streams.
@@ -60,7 +60,7 @@ Each visualizer implements the `Visualizer` trait, so a new one needs no other c
 
 ---
 
-## 🌈 12 Curated Color Palettes
+## 🌈 13 Curated Color Palettes
 
 - **Cyberpunk Neon** (`#FF007F` Neon Pink · `#00F0FF` Electric Cyan · `#FFE600` Bright Yellow)
 - **Modern Indigo** (`#6366F1` Indigo · `#06B6D4` Cyan · `#A855F7` Purple)
@@ -74,6 +74,7 @@ Each visualizer implements the `Visualizer` trait, so a new one needs no other c
 - **Hollow Knight Abyss** (`#0A0C16` Obsidian · `#4CC9F0` Soul Blue · `#E0F2FE` Pale White)
 - **Silksong Scarlet** (`#E63946` Silk Scarlet · `#F4A261` Hornet Amber · `#460F14` Burgundy)
 - **City of Tears Dusk** (`#2A9D8F` Rain Teal · `#E0FBFC` Droplet Shimmer · `#1B2A38` Slate)
+- **Matrix Retro** (`#33FF33` Phosphor Green · `#C8FFC8` Lead Glow · `#00B32C` Mid Green)
 
 ---
 
@@ -123,7 +124,7 @@ graph TD
     subgraph State_Layer [Application State]
         State[RustilizerApp Controller]
         Config[AppConfig - Serde Persistence]
-        Themes[ThemeManager - 12 Palettes]
+        Themes[ThemeManager - 13 Palettes]
     end
 
     subgraph Plugin_Layer [Strategy Pattern Visualizers]

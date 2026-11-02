@@ -26,7 +26,7 @@
 
 ## Current State (v1.0.0)
 - **Styles**: 14 distinct visualizers (Spectrum Bars LED, Waveform CRT, Circular Tech Dial, Synthwave 3D Outrun, Particle Cosmos, Matrix Cyber Rain, Fire Storm, Hollow Knight Void, City of Tears, Silksong Thread, Oscilloscope Lissajous, Radial Bars, Frequency Rings, Audio Bezier Waves).
-- **Themes**: 12 custom color palettes (Modern Cyan, Cyberpunk Neon, Aurora, Spectre, Synthwave, Fire & Ember, Ocean, Sunset, Pastel, Hollow Knight, Silksong, City of Tears).
+- **Themes**: 13 custom color palettes (Modern Cyan, Cyberpunk Neon, Aurora, Spectre, Synthwave, Fire & Ember, Ocean, Sunset, Pastel, Hollow Knight, Silksong, City of Tears, Matrix Retro).
 ## Active Skills Ecosystem
 - `find-skills`: Discovery and installation of agent skills from Vercel Labs & skills.sh.
 - `rust-performance-expert`: Zero-cost abstractions, lock-free ring buffers, SIMD DSP, and memory layout optimization.

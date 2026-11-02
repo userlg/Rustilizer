@@ -10,6 +10,15 @@ fn test_visualizer_factory_instantiation() {
 }
 
 #[test]
+fn test_matrix_retro_palette_is_green() {
+    let themes = ThemeManager::new("matrix_retro");
+    let theme = themes.current();
+
+    assert_eq!(theme.id, "matrix_retro");
+    assert!(theme.primary.g() > theme.primary.r() && theme.primary.g() > theme.primary.b());
+}
+
+#[test]
 fn test_visualizer_cycling() {
     let mut factory = VisualizerFactory::new("spectrum_bars");
     let initial_id = factory.current_id();

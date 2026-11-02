@@ -1,6 +1,12 @@
 use crate::utils::lerp_color;
 use egui::Color32;
 
+// Green phosphor of a retro CRT monitor, shared by Matrix Rain and the Matrix Retro palette.
+pub const PHOSPHOR_LEAD: Color32 = Color32::from_rgb(200, 255, 200);
+pub const PHOSPHOR_BRIGHT: Color32 = Color32::from_rgb(51, 255, 51);
+pub const PHOSPHOR_MID: Color32 = Color32::from_rgb(0, 179, 44);
+pub const PHOSPHOR_DIM: Color32 = Color32::from_rgb(11, 93, 30);
+
 #[derive(Debug, Clone)]
 pub struct ColorTheme {
     pub id: &'static str,

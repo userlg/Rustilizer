@@ -45,6 +45,10 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 - **AGC Floor**: Raised to 0.002, because the boost would otherwise turn faint hiss into tall bars.
 - **Result on the same recording**: Every visualizer's centroid is within 0.08 of the center. Hollow Knight, Synthwave and Matrix Rain needed no mirror.
 
+## 2026-11-02 - Retro Green Matrix
+- **Matrix Rain**: Always draws in green CRT phosphor, as the owner asked, so the color theme no longer changes its glyphs. The theme still sets the background.
+- **Palette**: Added Matrix Retro, with the same greens, so the other visualizers can use them too.
+
 ## 2026-11-02 - Ctrl+V With Any Clipboard
 - **Problem**: egui-winit 0.29.1 turns Ctrl+V into a paste and sends nothing if the clipboard has no text, so the shortcut only worked with text copied.
 - **Fix**: `PasteShortcut` also accepts the key's release, which always arrives, and fires once per press. With no text in the clipboard, the style changes on release instead of on press.
