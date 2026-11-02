@@ -21,6 +21,23 @@
 
 **Rustilizer** captures what your PC is playing through WASAPI loopback, analyzes it, and draws it with `egui`/`eframe` over OpenGL. It stays still when nothing is playing, and repaints at 10 Hz until the sound returns.
 
+The bars cover 30 Hz to 16 kHz with a 3 dB/octave boost, so the animation fills the whole window instead of gathering around the bass.
+
+---
+
+## 📸 Screenshots
+
+Frames saved by the app's own renderer while replaying recorded music.
+
+| | |
+| :---: | :---: |
+| ![Spectrum Bars with the bass in the center](assets/screenshots/spectrum_bars.png) | ![Matrix Rain in retro green](assets/screenshots/matrix_rain.png) |
+| **Spectrum Bars** · Cyberpunk Neon | **Matrix Cyber Rain** · Matrix Retro |
+| ![Circular Spectrum](assets/screenshots/circular.png) | ![Synthwave Outrun 3D](assets/screenshots/synthwave_grid.png) |
+| **Circular Spectrum** · Aurora Borealis | **Synthwave Outrun 3D** · Synthwave 80s |
+| ![Fire Storm](assets/screenshots/fire_storm.png) | ![Hollow Knight](assets/screenshots/hollow_knight.png) |
+| **Fire Storm** · Fire & Ember | **Hollow Knight** · Hollow Knight Abyss |
+
 ---
 
 ## 🚀 Measured Performance
@@ -32,7 +49,7 @@ Measured on one PC (Windows 10, 8 logical cores) with `Get-Process` over about 1
 | CPU with sound playing, 60 FPS limit | 12.5 - 12.9 % of one core |
 | CPU while idle, with no audio arriving | 1.4 - 1.8 % of one core |
 | Memory | 70 - 135 MB, varying between runs |
-| Release executable | 5.7 MB |
+| Release executable | 5.5 MB |
 | Memory allocations per frame on the audio path | 0, checked by `tests/alloc_tests.rs` |
 
 The bars are relative to the loudest recent audio, because of the automatic gain. They are not calibrated levels.
@@ -99,7 +116,7 @@ Inspired by **Apple Human Interface Guidelines** and modern design engineering:
 | `Ctrl + X` | **Exit / Close Application Immediately** |
 | `Ctrl + H` | **Toggle Floating Quick Controls HUD (Open / Dismiss)** |
 | `F11` | Toggle Immersive Fullscreen |
-| `Ctrl + V` | Cycle to Next Visualizer Style |
+| `Ctrl + V` | Cycle to Next Visualizer Style, whatever the clipboard holds |
 | `Ctrl + T` | Cycle to Next Color Theme |
 | `Ctrl + ,` | Open Audio & DSP Preferences Modal |
 | `ESC` | Dismiss Open Menus / Exit Fullscreen |

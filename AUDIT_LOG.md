@@ -45,6 +45,11 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 - **AGC Floor**: Raised to 0.002, because the boost would otherwise turn faint hiss into tall bars.
 - **Result on the same recording**: Every visualizer's centroid is within 0.08 of the center. Hollow Knight, Synthwave and Matrix Rain needed no mirror.
 
+## 2026-11-02 - Found While Taking Screenshots
+- **Title Bar**: The window buttons and the FPS pill were placed at the top edge of the bar, so the red button was cut in half and the yellow and green ones were not visible. They are now centered on the bar.
+- **Matrix Glyphs**: The katakana characters are not in egui's monospace font and were drawn as empty boxes. The set now holds only characters in the font, checked by a test.
+- **Screenshots**: Saved from the app's renderer, replaying the owner's recording in a scratch build. No sound was played and the desktop was not captured.
+
 ## 2026-11-02 - Retro Green Matrix
 - **Matrix Rain**: Always draws in green CRT phosphor, as the owner asked, so the color theme no longer changes its glyphs. The theme still sets the background.
 - **Palette**: Added Matrix Retro, with the same greens, so the other visualizers can use them too.
