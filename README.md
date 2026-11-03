@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A GPU-rendered desktop music visualizer written in Rust.</b><br/>
-  <i>WASAPI loopback capture, FFT signal processing, 14 visualizer styles, and an Apple-inspired UI.</i>
+  <i>WASAPI loopback capture, FFT signal processing, 16 visualizer styles, and an Apple-inspired UI.</i>
 </p>
 
 <p align="center">
@@ -37,6 +37,8 @@ Frames saved by the app's own renderer while replaying recorded music.
 | **Circular Spectrum** · Aurora Borealis | **Synthwave Outrun 3D** · Synthwave 80s |
 | ![Fire Storm](assets/screenshots/fire_storm.png) | ![Hollow Knight](assets/screenshots/hollow_knight.png) |
 | **Fire Storm** · Fire & Ember | **Hollow Knight** · Hollow Knight Abyss |
+| ![Spectral Loom](assets/screenshots/spectral_loom.png) | ![Chladni Cymatics](assets/screenshots/cymatics.png) |
+| **Spectral Loom** · Kintsugi Obsidian | **Chladni Cymatics** · Botanical Noir |
 
 ---
 
@@ -56,7 +58,7 @@ The bars are relative to the loudest recent audio, because of the automatic gain
 
 ---
 
-## 🎨 14 Visualizer Styles
+## 🎨 16 Visualizer Styles
 
 Each visualizer implements the `Visualizer` trait, so a new one needs no other changes:
 
@@ -74,10 +76,12 @@ Each visualizer implements the `Visualizer` trait, so a new one needs no other c
 12. **Radial Bars (Sunburst)** — Segmented solar flare rays with pulsating outrun core.
 13. **Frequency Rings (Shockwave)** — Concentric harmonic ripple waves expanding on beat transients.
 14. **Audio Bezier Waves** — Multi-layered flowing harmonic ribbon waves with dynamic phase offsets.
+15. **Spectral Loom** — Strings stretched from a central anchor to both edges; the bass plucks the middle ones and the treble the outer ones.
+16. **Chladni Cymatics** — Sand on a vibrating plate gathers along the nodal lines; a beat can strike a new figure, more detailed the brighter the sound.
 
 ---
 
-## 🌈 13 Curated Color Palettes
+## 🌈 15 Curated Color Palettes
 
 - **Cyberpunk Neon** (`#FF007F` Neon Pink · `#00F0FF` Electric Cyan · `#FFE600` Bright Yellow)
 - **Modern Indigo** (`#6366F1` Indigo · `#06B6D4` Cyan · `#A855F7` Purple)
@@ -92,6 +96,8 @@ Each visualizer implements the `Visualizer` trait, so a new one needs no other c
 - **Silksong Scarlet** (`#E63946` Silk Scarlet · `#F4A261` Hornet Amber · `#460F14` Burgundy)
 - **City of Tears Dusk** (`#2A9D8F` Rain Teal · `#E0FBFC` Droplet Shimmer · `#1B2A38` Slate)
 - **Matrix Retro** (`#33FF33` Phosphor Green · `#C8FFC8` Lead Glow · `#00B32C` Mid Green)
+- **Kintsugi Obsidian** (`#F5B838` Burnished Gold · `#E07822` Molten Amber · `#0A090C` Obsidian)
+- **Botanical Noir** (`#7FE0A2` Leaf Green · `#43BDB0` Fern Teal · `#F0D982` Pollen)
 
 ---
 
@@ -141,14 +147,14 @@ graph TD
     subgraph State_Layer [Application State]
         State[RustilizerApp Controller]
         Config[AppConfig - Serde Persistence]
-        Themes[ThemeManager - 13 Palettes]
+        Themes[ThemeManager - 15 Palettes]
     end
 
     subgraph Plugin_Layer [Strategy Pattern Visualizers]
         Factory[VisualizerFactory]
         Trait[Visualizer Trait]
         Factory --> Trait
-        Trait -.-> VStyles[14 Handcrafted Visualizers]
+        Trait -.-> VStyles[16 Handcrafted Visualizers]
     end
 
     subgraph UI_Layer [Presentation Layer]

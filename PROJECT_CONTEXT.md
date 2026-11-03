@@ -25,8 +25,8 @@
 - **App Icon**: Flat squircle with a wavy violet musical staff behind a cyan beamed note, kept as `assets/icon.svg` and embedded as a multi-resolution Windows `.ico` and a `.png`.
 
 ## Current State (v1.0.0)
-- **Styles**: 14 distinct visualizers (Spectrum Bars LED, Waveform CRT, Circular Tech Dial, Synthwave 3D Outrun, Particle Cosmos, Matrix Cyber Rain, Fire Storm, Hollow Knight Void, City of Tears, Silksong Thread, Oscilloscope Lissajous, Radial Bars, Frequency Rings, Audio Bezier Waves).
-- **Themes**: 13 custom color palettes (Modern Cyan, Cyberpunk Neon, Aurora, Spectre, Synthwave, Fire & Ember, Ocean, Sunset, Pastel, Hollow Knight, Silksong, City of Tears, Matrix Retro).
+- **Styles**: 16 distinct visualizers (Spectrum Bars LED, Waveform CRT, Circular Tech Dial, Synthwave 3D Outrun, Particle Cosmos, Matrix Cyber Rain, Fire Storm, Hollow Knight Void, City of Tears, Silksong Thread, Oscilloscope Lissajous, Radial Bars, Frequency Rings, Audio Bezier Waves, Spectral Loom, Chladni Cymatics).
+- **Themes**: 15 custom color palettes (Modern Cyan, Cyberpunk Neon, Aurora, Spectre, Synthwave, Fire & Ember, Ocean, Sunset, Pastel, Hollow Knight, Silksong, City of Tears, Matrix Retro, Kintsugi Obsidian, Botanical Noir).
 ## Active Skills Ecosystem
 - `find-skills`: Discovery and installation of agent skills from Vercel Labs & skills.sh.
 - `rust-performance-expert`: Zero-cost abstractions, lock-free ring buffers, SIMD DSP, and memory layout optimization.

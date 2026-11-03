@@ -57,3 +57,11 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 ## 2026-11-02 - Ctrl+V With Any Clipboard
 - **Problem**: egui-winit 0.29.1 turns Ctrl+V into a paste and sends nothing if the clipboard has no text, so the shortcut only worked with text copied.
 - **Fix**: `PasteShortcut` also accepts the key's release, which always arrives, and fires once per press. With no text in the clipboard, the style changes on release instead of on press.
+
+## 2026-11-03 - Two New Visualizers and Two Palettes
+- **Process**: ChatGPT (Codex) and Gemini (agy) each proposed three visualizers and three palettes. One idea from each was kept; the polygon tunnel was set aside because it looked too much like Frequency Rings, and the icy palettes too much like Ocean Depths.
+- **Spectral Loom** (from ChatGPT): 32 strings, mirrored left and right, with the bass on the middle strings.
+- **Chladni Cymatics** (from Gemini): 900 grains of sand shaken in proportion to the plate's vibration, so they gather on the nodal lines. The step grows with the square root of dt, so the sand spreads alike at any frame rate. A beat changes the figure at most every 2 s.
+- **Palettes**: Kintsugi Obsidian (from Gemini) and Botanical Noir (from ChatGPT).
+- **Balance**: With the owner's recording, the horizontal centroid is +0.01 for Spectral Loom and -0.00 for Chladni Cymatics.
+- **Review**: Both assistants reviewed the code. Applied: a full reset of Cymatics and a clearer comment. Rejected after checking: that `Shape::line` does not exist in egui 0.29 (it compiles), and that a negative dt could cause NaN (the app clamps dt to 0..0.1).
