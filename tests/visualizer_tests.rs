@@ -7,7 +7,7 @@ use rustilizer::visualizers::{Visualizer, VisualizerFactory};
 fn test_visualizer_factory_instantiation() {
     let factory = VisualizerFactory::new("spectrum_bars");
     assert_eq!(factory.current_id(), "spectrum_bars");
-    assert_eq!(factory.list().len(), 14);
+    assert_eq!(factory.list().len(), 16);
 }
 
 #[test]
@@ -140,4 +140,42 @@ fn test_all_visualizers_survive_silence_and_unusual_metrics() {
         }
         factory.next();
     }
+}
+
+#[test]
+fn test_new_visualizers_are_centered() {
+    let audio = active_metrics();
+    for id in ["spectral_loom", "cymatics"] {
+        let mut factory = VisualizerFactory::new(id);
+        assert_eq!(factory.current_id(), id);
+
+        let shapes = render_shapes(factory.current_mut(), &audio);
+        let mean_x = shapes
+            .iter()
+            .map(|shape| shape.visual_bounding_rect().center().x)
+            .sum::<f32>()
+            / shapes.len() as f32;
+
+        assert!(
+            (mean_x - 640.0).abs() < 1280.0 * 0.03,
+            "{id} leans to x = {mean_x}"
+        );
+    }
+}
+
+#[test]
+fn test_palette_ids_are_unique() {
+    let mut themes = ThemeManager::new("cyberpunk");
+    let mut ids = Vec::new();
+    loop {
+        let id = themes.current_id().to_string();
+        if ids.contains(&id) {
+            break;
+        }
+        ids.push(id);
+        themes.next();
+    }
+
+    assert_eq!(ids.len(), 15);
+    assert!(ids.iter().any(|id| id == "kintsugi") && ids.iter().any(|id| id == "botanical_noir"));
 }

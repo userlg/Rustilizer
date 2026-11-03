@@ -1,6 +1,7 @@
 pub mod audio_waves;
 pub mod circular;
 pub mod city_of_tears;
+pub mod cymatics;
 pub mod fire_storm;
 pub mod frequency_rings;
 pub mod hollow_knight;
@@ -9,6 +10,7 @@ pub mod oscilloscope;
 pub mod particles;
 pub mod radial_bars;
 pub mod silksong;
+pub mod spectral_loom;
 pub mod spectrum_bars;
 pub mod synthwave_grid;
 pub mod waveform;
@@ -55,6 +57,8 @@ impl VisualizerFactory {
             Box::new(radial_bars::RadialBarsVisualizer::new()),
             Box::new(frequency_rings::FrequencyRingsVisualizer::new()),
             Box::new(audio_waves::AudioWavesVisualizer::new()),
+            Box::new(spectral_loom::SpectralLoomVisualizer::new()),
+            Box::new(cymatics::CymaticsVisualizer::new()),
         ];
 
         let current_index = visualizers
