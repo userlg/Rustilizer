@@ -221,6 +221,40 @@ impl ThemeManager {
                 text: PHOSPHOR_LEAD,
                 gradient_stops: vec![PHOSPHOR_DIM, PHOSPHOR_MID, PHOSPHOR_BRIGHT, PHOSPHOR_LEAD],
             },
+            ColorTheme {
+                id: "kintsugi",
+                name: "Kintsugi Obsidian",
+                primary: Color32::from_rgb(245, 184, 56), // Burnished Gold
+                secondary: Color32::from_rgb(224, 120, 34), // Molten Amber
+                accent: Color32::from_rgb(255, 240, 166), // Pale Gold
+                background: Color32::from_rgb(10, 9, 12), // Obsidian
+                surface: Color32::from_rgba_premultiplied(22, 20, 27, 210),
+                glow: Color32::from_rgba_premultiplied(255, 158, 27, 120),
+                text: Color32::from_rgb(253, 246, 226),
+                gradient_stops: vec![
+                    Color32::from_rgb(59, 34, 11),
+                    Color32::from_rgb(184, 101, 24),
+                    Color32::from_rgb(245, 184, 56),
+                    Color32::from_rgb(255, 245, 194),
+                ],
+            },
+            ColorTheme {
+                id: "botanical_noir",
+                name: "Botanical Noir",
+                primary: Color32::from_rgb(127, 224, 162), // Leaf Green
+                secondary: Color32::from_rgb(67, 189, 176), // Fern Teal
+                accent: Color32::from_rgb(240, 217, 130),  // Pollen
+                background: Color32::from_rgb(11, 23, 19), // Night Forest
+                surface: Color32::from_rgba_premultiplied(21, 42, 32, 210),
+                glow: Color32::from_rgba_premultiplied(138, 255, 176, 110),
+                text: Color32::from_rgb(243, 248, 233),
+                gradient_stops: vec![
+                    Color32::from_rgb(67, 189, 176),
+                    Color32::from_rgb(127, 224, 162),
+                    Color32::from_rgb(194, 226, 124),
+                    Color32::from_rgb(240, 217, 130),
+                ],
+            },
         ];
 
         let current_index = themes.iter().position(|t| t.id == initial_id).unwrap_or(0);
