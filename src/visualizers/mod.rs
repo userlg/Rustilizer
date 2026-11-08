@@ -13,6 +13,7 @@ pub mod silksong;
 pub mod spectral_loom;
 pub mod spectrum_bars;
 pub mod synthwave_grid;
+pub mod voice_bars;
 pub mod waveform;
 
 use crate::audio::AudioMetrics;
@@ -59,6 +60,7 @@ impl VisualizerFactory {
             Box::new(audio_waves::AudioWavesVisualizer::new()),
             Box::new(spectral_loom::SpectralLoomVisualizer::new()),
             Box::new(cymatics::CymaticsVisualizer::new()),
+            Box::new(voice_bars::VoiceBarsVisualizer::new()),
         ];
 
         let current_index = visualizers

@@ -7,7 +7,7 @@ use rustilizer::visualizers::{Visualizer, VisualizerFactory};
 fn test_visualizer_factory_instantiation() {
     let factory = VisualizerFactory::new("spectrum_bars");
     assert_eq!(factory.current_id(), "spectrum_bars");
-    assert_eq!(factory.list().len(), 16);
+    assert_eq!(factory.list().len(), 17);
 }
 
 #[test]
@@ -145,7 +145,7 @@ fn test_all_visualizers_survive_silence_and_unusual_metrics() {
 #[test]
 fn test_new_visualizers_are_centered() {
     let audio = active_metrics();
-    for id in ["spectral_loom", "cymatics"] {
+    for id in ["spectral_loom", "cymatics", "voice_bars"] {
         let mut factory = VisualizerFactory::new(id);
         assert_eq!(factory.current_id(), id);
 
