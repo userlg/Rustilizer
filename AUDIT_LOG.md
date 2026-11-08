@@ -65,3 +65,10 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 - **Palettes**: Kintsugi Obsidian (from Gemini) and Botanical Noir (from ChatGPT).
 - **Balance**: With the owner's recording, the horizontal centroid is +0.01 for Spectral Loom and -0.00 for Chladni Cymatics.
 - **Review**: Both assistants reviewed the code. Applied: a full reset of Cymatics and a clearer comment. Rejected after checking: that `Shape::line` does not exist in egui 0.29 (it compiles), and that a negative dt could cause NaN (the app clamps dt to 0..0.1).
+
+## 2026-11-08 - Voice Bars
+- **Process**: ChatGPT (Codex) and Gemini (agy) proposed the design as motion graphics consultants. Kept from both: rounded pills, 30 ms attack and 170 ms release, square root compression, a bell that makes the center taller, color by distance from the center, no reflection. 41 bars with one in the center, each filling 65% of its step, the set taking at most 60% of the window width.
+- **Correction**: ChatGPT placed the voice band at bars 2..40. With 64 log bars from 30 Hz to 16 kHz, 100 Hz to 4 kHz are bars 12..49.
+- **Tuned by measuring**: Replaying the owner's recording through the real DSP showed the first version barely moving (0.08 units per second) and drawing the same diamond in every frame, because the normalized spectrum changes slowly. Two changes fixed it: the bars also follow the loudness of the waveform against a fading memory of its maximum (motion 0.69 per second), and 70% of the mean is taken away from the spectrum so the peaks of each sound show (texture between neighbors doubled). Normalizing each bar on its own was rejected: 40% of the frame-to-frame changes reversed direction, so the bars trembled.
+- **Review**: Both assistants reviewed the code. Applied: the loudness memory pauses in silence, so the first syllable after a long pause is not a burst; a NaN sample can no longer spread to the bars; halos no longer overlap; bars never get wider than their step. Each has a test.
+- **Balance**: Horizontal centroid +0.00 with the owner's recording.

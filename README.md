@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>A GPU-rendered desktop music visualizer written in Rust.</b><br/>
-  <i>WASAPI loopback capture, FFT signal processing, 16 visualizer styles, and an Apple-inspired UI.</i>
+  <i>WASAPI loopback capture, FFT signal processing, 17 visualizer styles, and an Apple-inspired UI.</i>
 </p>
 
 <p align="center">
@@ -39,6 +39,8 @@ Frames saved by the app's own renderer while replaying recorded music.
 | **Fire Storm** · Fire & Ember | **Hollow Knight** · Hollow Knight Abyss |
 | ![Spectral Loom](assets/screenshots/spectral_loom.png) | ![Chladni Cymatics](assets/screenshots/cymatics.png) |
 | **Spectral Loom** · Kintsugi Obsidian | **Chladni Cymatics** · Botanical Noir |
+| ![Voice Bars](assets/screenshots/voice_bars.png) | |
+| **Voice Bars** · Cyberpunk Neon | |
 
 ---
 
@@ -58,7 +60,7 @@ The bars are relative to the loudest recent audio, because of the automatic gain
 
 ---
 
-## 🎨 16 Visualizer Styles
+## 🎨 17 Visualizer Styles
 
 Each visualizer implements the `Visualizer` trait, so a new one needs no other changes:
 
@@ -78,6 +80,7 @@ Each visualizer implements the `Visualizer` trait, so a new one needs no other c
 14. **Audio Bezier Waves** — Multi-layered flowing harmonic ribbon waves with dynamic phase offsets.
 15. **Spectral Loom** — Strings stretched from a central anchor to both edges; the bass plucks the middle ones and the treble the outer ones.
 16. **Chladni Cymatics** — Sand on a vibrating plate gathers along the nodal lines; a beat can strike a new figure, more detailed the brighter the sound.
+17. **Voice Bars** — Rounded bars centered on the window, like the ones in narration videos. They follow the voice band (100 Hz to 4 kHz) and the loudness of each syllable, and rest as a row of dots in silence.
 
 ---
 
@@ -154,7 +157,7 @@ graph TD
         Factory[VisualizerFactory]
         Trait[Visualizer Trait]
         Factory --> Trait
-        Trait -.-> VStyles[16 Handcrafted Visualizers]
+        Trait -.-> VStyles[17 Handcrafted Visualizers]
     end
 
     subgraph UI_Layer [Presentation Layer]
