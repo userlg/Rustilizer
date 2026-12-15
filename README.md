@@ -15,7 +15,7 @@ It listens to whatever your PC is playing and turns it into 17 live animations.
 
 <br><br>
 
-<img src="assets/readme/hero.jpg" alt="Six Rustilizer styles: Voice Bars, Spectrum Bars, Chladni Cymatics, Synthwave Outrun, Spectral Loom and Matrix Rain" width="100%">
+<img src="assets/readme/hero.jpg" alt="Six Rustilizer styles: Voice Bars, Spectrum Bars, Chladni Cymatics, Synthwave Outrun, Spectral Loom and Circular Spectrum" width="100%">
 
 </div>
 
@@ -41,7 +41,7 @@ Play some music. Press `Ctrl + V` to change the style and `Ctrl + T` to change t
 
 ## Gallery
 
-Every frame below was saved by the app's own renderer while it replayed recorded music.
+All 17 styles. Each frame was saved by the app's own visualizers and renderer while they processed real audio: a narration recording for Voice Bars and a music mix for the other 16.
 
 <table>
   <tr>
@@ -50,14 +50,28 @@ Every frame below was saved by the app's own renderer while it replayed recorded
     <td align="center" width="33%"><img src="assets/screenshots/cymatics.png" alt="Chladni Cymatics"><br><b>Chladni Cymatics</b><br><sub>Botanical Noir</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="assets/screenshots/spectral_loom.png" alt="Spectral Loom"><br><b>Spectral Loom</b><br><sub>Kintsugi Obsidian</sub></td>
-    <td align="center"><img src="assets/screenshots/synthwave_grid.png" alt="Synthwave Outrun 3D"><br><b>Synthwave Outrun 3D</b><br><sub>Synthwave 80s</sub></td>
-    <td align="center"><img src="assets/screenshots/matrix_rain.png" alt="Matrix Cyber Rain"><br><b>Matrix Cyber Rain</b><br><sub>Matrix Retro</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/spectral_loom.png" alt="Spectral Loom"><br><b>Spectral Loom</b><br><sub>Kintsugi Obsidian</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/synthwave_grid.png" alt="Synthwave Outrun 3D"><br><b>Synthwave Outrun 3D</b><br><sub>Synthwave 80s</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/circular.png" alt="Circular Spectrum"><br><b>Circular Spectrum</b><br><sub>Aurora Borealis</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="assets/screenshots/circular.png" alt="Circular Spectrum"><br><b>Circular Spectrum</b><br><sub>Aurora Borealis</sub></td>
-    <td align="center"><img src="assets/screenshots/fire_storm.png" alt="Fire Storm"><br><b>Fire Storm</b><br><sub>Fire &amp; Ember</sub></td>
-    <td align="center"><img src="assets/screenshots/hollow_knight.png" alt="Hollow Knight"><br><b>Hollow Knight</b><br><sub>Hollow Knight Abyss</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/waveform.png" alt="Waveform"><br><b>Waveform</b><br><sub>Ocean Depths</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/fire_storm.png" alt="Fire Storm"><br><b>Fire Storm</b><br><sub>Fire &amp; Ember</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/matrix_rain.png" alt="Matrix Cyber Rain"><br><b>Matrix Cyber Rain</b><br><sub>Matrix Retro</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="assets/screenshots/radial_bars.png" alt="Radial Bars"><br><b>Radial Bars</b><br><sub>Sunset Glow</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/oscilloscope.png" alt="Oscilloscope"><br><b>Oscilloscope</b><br><sub>Modern Indigo</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/audio_waves.png" alt="Audio Bezier Waves"><br><b>Audio Bezier Waves</b><br><sub>Aurora Borealis</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="assets/screenshots/hollow_knight.png" alt="Hollow Knight"><br><b>Hollow Knight</b><br><sub>Hollow Knight Abyss</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/city_of_tears.png" alt="City of Tears"><br><b>City of Tears</b><br><sub>City of Tears Dusk</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/silksong.png" alt="Silksong"><br><b>Silksong</b><br><sub>Silksong Scarlet</sub></td>
+  </tr>
+  <tr>
+    <td align="center" width="33%"><img src="assets/screenshots/particles.png" alt="Particle Cosmos"><br><b>Particle Cosmos</b><br><sub>Spectre Ultraviolet</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/frequency_rings.png" alt="Frequency Rings"><br><b>Frequency Rings</b><br><sub>Synthwave 80s</sub></td>
   </tr>
 </table>
 
