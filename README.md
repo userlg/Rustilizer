@@ -11,23 +11,43 @@ It listens to whatever your PC is playing and turns it into 17 live animations.
 <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-2021-f9a875?style=flat-square&logo=rust&logoColor=white" alt="Rust 2021"></a>
 <a href="https://github.com/emilk/egui"><img src="https://img.shields.io/badge/egui-0.29-cba6f7?style=flat-square" alt="egui 0.29"></a>
 <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-a6e3a1?style=flat-square&logo=windows&logoColor=white" alt="Windows 10 and 11">
-<img src="https://img.shields.io/badge/tests-70%20passing-94e2d5?style=flat-square" alt="70 tests passing">
+<a href="https://github.com/userlg/Rustilizer/actions/workflows/ci.yml"><img src="https://github.com/userlg/Rustilizer/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
 
 <br><br>
 
 <img src="assets/readme/hero.jpg" alt="Six Rustilizer styles: Voice Bars, Spectrum Bars, Chladni Cymatics, Synthwave Outrun, Spectral Loom and Circular Spectrum" width="100%">
 
+<br><br>
+
+<img src="assets/readme/demo.gif" alt="Rustilizer reacting to music: Spectrum Bars, Synthwave Outrun, Fire Storm, Spectral Loom and Circular Spectrum" width="720">
+
 </div>
+
+## Download
+
+1. Get `Rustilizer-…-windows-x64.zip` from the [latest release](https://github.com/userlg/Rustilizer/releases/latest) and extract it.
+2. Run `Rustilizer.exe`. There is nothing to install.
+3. Play some music.
+
+**Windows will probably warn you.** The app is not code-signed, so SmartScreen may show "Windows protected your PC". If you trust the file, choose **More info**, then **Run anyway**. On Windows 11, Smart App Control can block unsigned apps with no such option; in that case, build it from source.
+
+To check that a download was built from this repository, compare its SHA-256 with the `.sha256` file in the release, or use the [GitHub CLI](https://cli.github.com/):
+
+```bash
+gh attestation verify <downloaded-zip> --repo userlg/Rustilizer
+```
+
+Tested on Windows 10 only. Reports from Windows 11 are welcome in [Issues](https://github.com/userlg/Rustilizer/issues).
 
 ## Why Rustilizer
 
 - **Nothing to set up.** It captures your system audio through WASAPI loopback, so Spotify, YouTube, a game or a DAW all work without a virtual cable.
 - **It moves with the music and stops with it.** Pause the song and the scene comes to rest; while nothing plays, it uses about 1.5 % of one CPU core.
 - **Balanced from edge to edge.** The bars cover 30 Hz to 16 kHz with a 3 dB/octave tilt and the bass in the center, so the whole window moves, not just the left side.
-- **Made to sit on your desktop.** Frameless window, background transparency from 0 to 100 %, and a 5.5 MB executable.
+- **Made to sit on your desktop.** Frameless window, background transparency from 0 to 100 %, and a 5.7 MB executable.
 - **Keyboard first.** Change style with `Ctrl + V`, palette with `Ctrl + T`, and hide every menu until you need it.
 
-## Quick start
+## Build from source
 
 You need the [Rust toolchain](https://rustup.rs/) and Windows 10 or 11.
 
@@ -37,7 +57,12 @@ cd Rustilizer
 cargo run --release
 ```
 
-Play some music. Press `Ctrl + V` to change the style and `Ctrl + T` to change the palette.
+Other commands:
+
+```bash
+cargo test            # 70 tests, no audio device or window needed
+cargo build --release # target/release/rustilizer.exe, icon included
+```
 
 ## Gallery
 
@@ -128,7 +153,7 @@ Measured on one PC (Windows 10, 8 logical cores) with `Get-Process` over about 1
 | CPU with music playing, 60 FPS | 12.5 – 12.9 % of one core |
 | CPU when nothing is playing | 1.4 – 1.8 % of one core |
 | Memory | 70 – 135 MB |
-| Executable | 5.5 MB |
+| Executable | 5.7 MB |
 | Allocations per frame on the audio path | 0, checked by `tests/alloc_tests.rs` |
 
 The bar heights are relative to the loudest recent audio, because of the automatic gain. They are not calibrated levels.
@@ -146,13 +171,6 @@ graph LR
 
 The audio thread pushes samples into a wait-free queue. Each frame, the app runs an FFT, groups it into 64 logarithmic bars, smooths them, and hands the result to the active style. Animation is based on elapsed time, so it looks the same at 30 or 144 FPS.
 
-## Build and test
-
-```bash
-cargo test            # 70 tests
-cargo build --release # target/release/rustilizer.exe, icon included
-```
-
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Release downloads include the licenses of the libraries and fonts they contain, in `THIRD_PARTY_LICENSES.txt`.
