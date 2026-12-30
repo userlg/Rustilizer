@@ -28,7 +28,7 @@ impl TitleBar {
         let border_alpha = (background_alpha as u32 * 20 / 255) as u8;
         ui.painter().line_segment(
             [rect.left_bottom(), rect.right_bottom()],
-            Stroke::new(1.0, with_alpha(Color32::WHITE, border_alpha)),
+            Stroke::new(1.0_f32, with_alpha(Color32::WHITE, border_alpha)),
         );
 
         ui.allocate_new_ui(egui::UiBuilder::new().max_rect(rect), |child_ui| {
@@ -113,7 +113,7 @@ impl TitleBar {
                 ui.painter().rect_stroke(
                     fps_rect,
                     9.0,
-                    Stroke::new(1.0, with_alpha(Color32::WHITE, 25)),
+                    Stroke::new(1.0_f32, with_alpha(Color32::WHITE, 25)),
                 );
                 ui.painter().text(
                     fps_rect.center(),

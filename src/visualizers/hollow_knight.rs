@@ -93,12 +93,12 @@ impl Visualizer for HollowKnightVisualizer {
         painter.circle_stroke(
             center,
             rune_radius,
-            Stroke::new(2.0, with_alpha(theme.primary, 140)),
+            Stroke::new(2.0_f32, with_alpha(theme.primary, 140)),
         );
         painter.circle_stroke(
             center,
             rune_radius * 0.82,
-            Stroke::new(1.0, with_alpha(theme.secondary, 100)),
+            Stroke::new(1.0_f32, with_alpha(theme.secondary, 100)),
         );
 
         let rune_ticks = 16;
@@ -112,14 +112,14 @@ impl Visualizer for HollowKnightVisualizer {
                 center.x + angle.cos() * (rune_radius + 8.0),
                 center.y + angle.sin() * (rune_radius + 8.0),
             );
-            painter.line_segment([p1, p2], Stroke::new(1.5, theme.secondary));
+            painter.line_segment([p1, p2], Stroke::new(1.5_f32, theme.secondary));
         }
 
         // 2. Center SOUL Vessel Orb (glowing cyan soul liquid)
         let soul_level = (0.3f32 + audio.volume * 0.7f32).clamp(0.0f32, 1.0f32);
         let vessel_r = rect.height() * 0.12;
         painter.circle_filled(center, vessel_r, with_alpha(theme.surface, 180));
-        painter.circle_stroke(center, vessel_r, Stroke::new(2.5, Color32::WHITE));
+        painter.circle_stroke(center, vessel_r, Stroke::new(2.5_f32, Color32::WHITE));
 
         // Liquid fill level inside vessel
         let soul_color = with_alpha(theme.secondary, (150.0 + soul_level * 105.0) as u8);

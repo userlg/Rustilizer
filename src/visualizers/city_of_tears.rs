@@ -125,11 +125,11 @@ impl Visualizer for CityOfTearsVisualizer {
 
             painter.line_segment(
                 [p_top, p_left],
-                Stroke::new(1.5, with_alpha(theme.surface, 160)),
+                Stroke::new(1.5_f32, with_alpha(theme.surface, 160)),
             );
             painter.line_segment(
                 [p_top, p_right],
-                Stroke::new(1.5, with_alpha(theme.surface, 160)),
+                Stroke::new(1.5_f32, with_alpha(theme.surface, 160)),
             );
         }
 
@@ -159,7 +159,7 @@ impl Visualizer for CityOfTearsVisualizer {
                 );
                 painter.line_segment(
                     [prev, cur],
-                    Stroke::new(1.8, with_alpha(theme.secondary, 180)),
+                    Stroke::new(1.8_f32, with_alpha(theme.secondary, 180)),
                 );
                 prev = cur;
             }
@@ -178,7 +178,7 @@ impl Visualizer for CityOfTearsVisualizer {
                 );
                 painter.line_segment(
                     [prev, cur],
-                    Stroke::new(1.8, with_alpha(theme.secondary, 180)),
+                    Stroke::new(1.8_f32, with_alpha(theme.secondary, 180)),
                 );
                 prev = cur;
             }
@@ -190,7 +190,7 @@ impl Visualizer for CityOfTearsVisualizer {
             let sy = rect.top() + drop.pos.y * rect.height();
             painter.line_segment(
                 [Pos2::new(sx - 2.0, sy), Pos2::new(sx, sy + drop.length)],
-                Stroke::new(1.2, with_alpha(theme.primary, 130)),
+                Stroke::new(1.2_f32, with_alpha(theme.primary, 130)),
             );
         }
 
@@ -202,7 +202,7 @@ impl Visualizer for CityOfTearsVisualizer {
             painter.circle_stroke(
                 Pos2::new(rx, ry),
                 r.radius,
-                Stroke::new(1.0, with_alpha(theme.accent, alpha)),
+                Stroke::new(1.0_f32, with_alpha(theme.accent, alpha)),
             );
         }
 
@@ -212,7 +212,7 @@ impl Visualizer for CityOfTearsVisualizer {
                 Pos2::new(rect.left(), floor_y),
                 Pos2::new(rect.right(), floor_y),
             ],
-            Stroke::new(2.0, theme.primary),
+            Stroke::new(2.0_f32, theme.primary),
         );
     }
 }

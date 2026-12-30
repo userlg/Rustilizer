@@ -100,14 +100,14 @@ impl Visualizer for WaveformVisualizer {
                     Pos2::new(x, center_y - amp_height),
                     Pos2::new(x, center_y + amp_height),
                 ],
-                Stroke::new(1.0, with_alpha(theme.surface, 50)),
+                Stroke::new(1.0_f32, with_alpha(theme.surface, 50)),
             );
         }
         for r in 0..=grid_rows {
             let y = (center_y - amp_height) + (amp_height * 2.0 / grid_rows as f32) * r as f32;
             painter.line_segment(
                 [Pos2::new(start_x, y), Pos2::new(start_x + width, y)],
-                Stroke::new(1.0, with_alpha(theme.surface, 50)),
+                Stroke::new(1.0_f32, with_alpha(theme.surface, 50)),
             );
         }
 
@@ -117,7 +117,7 @@ impl Visualizer for WaveformVisualizer {
                 Pos2::new(start_x, center_y),
                 Pos2::new(start_x + width, center_y),
             ],
-            Stroke::new(1.0, with_alpha(theme.secondary, 80)),
+            Stroke::new(1.0_f32, with_alpha(theme.secondary, 80)),
         );
 
         if audio.waveform.is_empty() {
@@ -142,16 +142,16 @@ impl Visualizer for WaveformVisualizer {
             let color = theme.sample_gradient(t);
             painter.line_segment(
                 [points[i], points[i + 1]],
-                Stroke::new(8.0, with_alpha(color, 45)),
+                Stroke::new(8.0_f32, with_alpha(color, 45)),
             );
             painter.line_segment(
                 [points[i], points[i + 1]],
-                Stroke::new(4.0, with_alpha(color, 110)),
+                Stroke::new(4.0_f32, with_alpha(color, 110)),
             );
             // Crisp Laser Core
             painter.line_segment(
                 [points[i], points[i + 1]],
-                Stroke::new(2.0, egui::Color32::WHITE),
+                Stroke::new(2.0_f32, egui::Color32::WHITE),
             );
         }
 
@@ -162,7 +162,7 @@ impl Visualizer for WaveformVisualizer {
                 Pos2::new(scan_x, center_y - amp_height),
                 Pos2::new(scan_x, center_y + amp_height),
             ],
-            Stroke::new(2.5, with_alpha(theme.accent, 140)),
+            Stroke::new(2.5_f32, with_alpha(theme.accent, 140)),
         );
 
         // 3. Render Electron sparks

@@ -98,14 +98,14 @@ impl Visualizer for CircularVisualizer {
         let core_r = base_radius * (0.45 + audio.bass * 0.25);
         painter.circle_filled(center, core_r * 1.3, with_alpha(theme.glow, 80));
         painter.circle_filled(center, core_r, theme.primary);
-        painter.circle_stroke(center, core_r, Stroke::new(2.0, Color32::WHITE));
+        painter.circle_stroke(center, core_r, Stroke::new(2.0_f32, Color32::WHITE));
 
         // 3. Inner Tech Calibration Ring
         let ring_r = base_radius * 0.85;
         painter.circle_stroke(
             center,
             ring_r,
-            Stroke::new(1.5, with_alpha(theme.surface, 120)),
+            Stroke::new(1.5_f32, with_alpha(theme.surface, 120)),
         );
         let tick_count = 36;
         for t in 0..tick_count {
@@ -118,7 +118,10 @@ impl Visualizer for CircularVisualizer {
                 center.x + angle.cos() * (ring_r + 4.0),
                 center.y + angle.sin() * (ring_r + 4.0),
             );
-            painter.line_segment([p1, p2], Stroke::new(1.0, with_alpha(theme.secondary, 150)));
+            painter.line_segment(
+                [p1, p2],
+                Stroke::new(1.0_f32, with_alpha(theme.secondary, 150)),
+            );
         }
 
         // 4. Radial Frequency Bars
@@ -153,9 +156,12 @@ impl Visualizer for CircularVisualizer {
             let color = theme.sample_gradient(lerp(t, 1.0, val * 0.4));
 
             // Wide glow line
-            painter.line_segment([inner_p, outer_p], Stroke::new(4.0, with_alpha(color, 80)));
+            painter.line_segment(
+                [inner_p, outer_p],
+                Stroke::new(4.0_f32, with_alpha(color, 80)),
+            );
             // Core beam
-            painter.line_segment([inner_p, outer_p], Stroke::new(2.0, color));
+            painter.line_segment([inner_p, outer_p], Stroke::new(2.0_f32, color));
 
             // Outer floating dot
             if val > 0.05 {

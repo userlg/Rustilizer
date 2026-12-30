@@ -127,7 +127,7 @@ impl Visualizer for SynthwaveGridVisualizer {
         for i in 0..mountain_points.len() - 1 {
             let p1 = mountain_points[i];
             let p2 = mountain_points[i + 1];
-            painter.line_segment([p1, p2], Stroke::new(2.5, theme.secondary));
+            painter.line_segment([p1, p2], Stroke::new(2.5_f32, theme.secondary));
             // Fill mountain body to horizon
             let bottom2 = Pos2::new(p2.x, horizon_y);
             painter.rect_filled(
@@ -143,7 +143,7 @@ impl Visualizer for SynthwaveGridVisualizer {
                 Pos2::new(rect.left(), horizon_y),
                 Pos2::new(rect.right(), horizon_y),
             ],
-            Stroke::new(3.0, theme.accent),
+            Stroke::new(3.0_f32, theme.accent),
         );
 
         // 5. 3D Perspective Grid
@@ -177,7 +177,7 @@ impl Visualizer for SynthwaveGridVisualizer {
                     Pos2::new(vanishing_x, horizon_y),
                     Pos2::new(bottom_x, rect.bottom()),
                 ],
-                Stroke::new(1.8, with_alpha(theme.secondary, 150)),
+                Stroke::new(1.8_f32, with_alpha(theme.secondary, 150)),
             );
         }
     }

@@ -82,8 +82,8 @@ impl Visualizer for AudioWavesVisualizer {
 
                 if p > 0 {
                     // Draw neon glow ribbon
-                    painter.line_segment([prev, cur], Stroke::new(4.0, with_alpha(color, 60)));
-                    painter.line_segment([prev, cur], Stroke::new(2.0, with_alpha(color, 200)));
+                    painter.line_segment([prev, cur], Stroke::new(4.0_f32, with_alpha(color, 60)));
+                    painter.line_segment([prev, cur], Stroke::new(2.0_f32, with_alpha(color, 200)));
                 }
                 prev = cur;
             }

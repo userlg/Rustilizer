@@ -132,7 +132,7 @@ impl Visualizer for SpectrumBarsVisualizer {
             let y = bottom_y - (max_bar_h * (g as f32 / 4.0));
             painter.line_segment(
                 [Pos2::new(start_x, y), Pos2::new(start_x + total_width, y)],
-                Stroke::new(1.0, with_alpha(theme.surface, 60)),
+                Stroke::new(1.0_f32, with_alpha(theme.surface, 60)),
             );
         }
 
@@ -174,7 +174,7 @@ impl Visualizer for SpectrumBarsVisualizer {
                 painter.rect_stroke(
                     cap_rect.expand(1.0),
                     1.0,
-                    Stroke::new(1.0, with_alpha(theme.glow, 140)),
+                    Stroke::new(1.0_f32, with_alpha(theme.glow, 140)),
                 );
             }
         }
@@ -195,7 +195,7 @@ impl Visualizer for SpectrumBarsVisualizer {
                 Pos2::new(start_x, bottom_y + 4.0),
                 Pos2::new(start_x + total_width, bottom_y + 4.0),
             ],
-            Stroke::new(2.0, with_alpha(theme.primary, 180)),
+            Stroke::new(2.0_f32, with_alpha(theme.primary, 180)),
         );
     }
 }

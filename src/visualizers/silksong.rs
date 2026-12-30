@@ -105,7 +105,7 @@ impl Visualizer for SilksongVisualizer {
                 let cur = Pos2::new(x, y + wave);
                 painter.line_segment(
                     [prev, cur],
-                    Stroke::new(1.4, with_alpha(theme.primary, 150)),
+                    Stroke::new(1.4_f32, with_alpha(theme.primary, 150)),
                 );
                 prev = cur;
             }
@@ -124,20 +124,20 @@ impl Visualizer for SilksongVisualizer {
         // Suspension thread
         painter.line_segment(
             [anchor, tip],
-            Stroke::new(1.5, with_alpha(Color32::WHITE, 180)),
+            Stroke::new(1.5_f32, with_alpha(Color32::WHITE, 180)),
         );
 
         // Needle body (Diamond / Tapered Blade)
         let perp = Vec2::new(-angle.cos(), angle.sin()) * 6.0;
         let mid = Pos2::new((anchor.x + tip.x) * 0.5, (anchor.y + tip.y) * 0.5);
 
-        painter.line_segment([anchor, mid + perp], Stroke::new(2.5, theme.secondary));
-        painter.line_segment([anchor, mid - perp], Stroke::new(2.5, theme.secondary));
-        painter.line_segment([mid + perp, tip], Stroke::new(2.5, theme.secondary));
-        painter.line_segment([mid - perp, tip], Stroke::new(2.5, theme.secondary));
+        painter.line_segment([anchor, mid + perp], Stroke::new(2.5_f32, theme.secondary));
+        painter.line_segment([anchor, mid - perp], Stroke::new(2.5_f32, theme.secondary));
+        painter.line_segment([mid + perp, tip], Stroke::new(2.5_f32, theme.secondary));
+        painter.line_segment([mid - perp, tip], Stroke::new(2.5_f32, theme.secondary));
 
         // Needle Eye (Golden Loop at top)
-        painter.circle_stroke(anchor, 5.0, Stroke::new(2.0, theme.accent));
+        painter.circle_stroke(anchor, 5.0, Stroke::new(2.0_f32, theme.accent));
 
         // 3. Golden Spores
         for p in &self.particles {

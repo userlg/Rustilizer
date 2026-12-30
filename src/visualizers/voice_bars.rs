@@ -126,7 +126,7 @@ impl Visualizer for VoiceBarsVisualizer {
             }
         }
 
-        for step in 0..HALF {
+        for (step, level) in self.levels.iter_mut().enumerate() {
             let mut blurred = 0.0;
             for (offset, weight) in BLUR.iter().enumerate() {
                 // Across the center the neighbors are the mirrored bars of the other side.
@@ -137,7 +137,6 @@ impl Visualizer for VoiceBarsVisualizer {
             }
             let target = blurred * bell(step as f32 / (HALF - 1) as f32);
 
-            let level = &mut self.levels[step];
             let tau = if target > *level {
                 ATTACK_SECS
             } else {

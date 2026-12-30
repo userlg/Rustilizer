@@ -87,7 +87,7 @@ impl Visualizer for RadialBarsVisualizer {
 
                     let t = s as f32 / seg_count as f32;
                     let color = theme.sample_gradient(lerp(0.0, 1.0, t));
-                    painter.line_segment([p1, p2], Stroke::new(3.0, color));
+                    painter.line_segment([p1, p2], Stroke::new(3.0_f32, color));
                 }
             }
         }

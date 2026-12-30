@@ -116,7 +116,7 @@ impl Visualizer for MatrixRainVisualizer {
 
         // Draw Corner HUD frames
         let hud_size = 28.0;
-        let hud_stroke = Stroke::new(2.0, PHOSPHOR_MID);
+        let hud_stroke = Stroke::new(2.0_f32, PHOSPHOR_MID);
         // Top-Left
         painter.line_segment(
             [

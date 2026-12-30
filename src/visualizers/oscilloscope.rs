@@ -58,12 +58,12 @@ impl Visualizer for OscilloscopeVisualizer {
         painter.circle_stroke(
             center,
             scope_r,
-            Stroke::new(2.0, with_alpha(theme.surface, 180)),
+            Stroke::new(2.0_f32, with_alpha(theme.surface, 180)),
         );
         painter.circle_stroke(
             center,
             scope_r * 0.5,
-            Stroke::new(1.0, with_alpha(theme.surface, 80)),
+            Stroke::new(1.0_f32, with_alpha(theme.surface, 80)),
         );
 
         // Crosshair axes
@@ -72,14 +72,14 @@ impl Visualizer for OscilloscopeVisualizer {
                 Pos2::new(center.x - scope_r, center.y),
                 Pos2::new(center.x + scope_r, center.y),
             ],
-            Stroke::new(1.0, with_alpha(theme.surface, 120)),
+            Stroke::new(1.0_f32, with_alpha(theme.surface, 120)),
         );
         painter.line_segment(
             [
                 Pos2::new(center.x, center.y - scope_r),
                 Pos2::new(center.x, center.y + scope_r),
             ],
-            Stroke::new(1.0, with_alpha(theme.surface, 120)),
+            Stroke::new(1.0_f32, with_alpha(theme.surface, 120)),
         );
 
         if audio.waveform.len() < 32 {
@@ -112,10 +112,10 @@ impl Visualizer for OscilloscopeVisualizer {
             // Outer glow
             painter.line_segment(
                 [points[i], points[i + 1]],
-                Stroke::new(4.0, with_alpha(col, 60)),
+                Stroke::new(4.0_f32, with_alpha(col, 60)),
             );
             // Core beam
-            painter.line_segment([points[i], points[i + 1]], Stroke::new(1.8, col));
+            painter.line_segment([points[i], points[i + 1]], Stroke::new(1.8_f32, col));
         }
     }
 }

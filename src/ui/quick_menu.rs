@@ -28,7 +28,7 @@ impl QuickMenu {
             .frame(
                 Frame::window(&ctx.style())
                     .fill(with_alpha(current_theme.background, 245))
-                    .stroke(Stroke::new(1.0, with_alpha(Color32::WHITE, 30)))
+                    .stroke(Stroke::new(1.0_f32, with_alpha(Color32::WHITE, 30)))
                     .rounding(14.0),
             )
             .show(ctx, |ui| {
@@ -102,7 +102,7 @@ impl QuickMenu {
                                     with_alpha(theme.surface, 100)
                                 })
                                 .stroke(Stroke::new(
-                                    1.0,
+                                    1.0_f32,
                                     if is_selected {
                                         theme.secondary
                                     } else {

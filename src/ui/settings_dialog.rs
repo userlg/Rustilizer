@@ -31,7 +31,7 @@ impl SettingsDialog {
             .frame(
                 Frame::window(&ctx.style())
                     .fill(with_alpha(theme.background, 248))
-                    .stroke(Stroke::new(1.0, with_alpha(Color32::WHITE, 35)))
+                    .stroke(Stroke::new(1.0_f32, with_alpha(Color32::WHITE, 35)))
                     .rounding(16.0),
             )
             .show(ctx, |ui| {
