@@ -43,7 +43,7 @@ All architectural decisions, major changes, errors, and resolutions are recorded
 - **Spectral Tilt**: Bars now range from 30 Hz to 16 kHz with a 3 dB/octave boost. ChatGPT proposed a 3x linear boost, but simulating it left the treble active only 11 % of the time. 4.5 dB/octave and above made the treble dominate.
 - **Mirror**: Spectrum Bars and Fire Storm place the bass in the center. Per-bar normalization was rejected because it invents movement in bands with little content.
 - **AGC Floor**: Raised to 0.002, because the boost would otherwise turn faint hiss into tall bars.
-- **Result on the same recording**: Every visualizer's centroid is within 0.08 of the center. Hollow Knight, Synthwave and Matrix Rain needed no mirror.
+- **Result on the same recording**: Every visualizer's centroid is within 0.08 of the center. Abyss, Synthwave and Matrix Rain needed no mirror.
 
 ## 2026-11-02 - Found While Taking Screenshots
 - **Title Bar**: The window buttons and the FPS pill were placed at the top edge of the bar, so the red button was cut in half and the yellow and green ones were not visible. They are now centered on the bar.

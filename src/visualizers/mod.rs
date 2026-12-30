@@ -1,15 +1,15 @@
+pub mod abyss;
 pub mod audio_waves;
 pub mod circular;
-pub mod city_of_tears;
 pub mod cymatics;
 pub mod fire_storm;
 pub mod frequency_rings;
-pub mod hollow_knight;
 pub mod matrix_rain;
 pub mod oscilloscope;
 pub mod particles;
 pub mod radial_bars;
-pub mod silksong;
+pub mod rainy_city;
+pub mod silk_thread;
 pub mod spectral_loom;
 pub mod spectrum_bars;
 pub mod synthwave_grid;
@@ -51,9 +51,9 @@ impl VisualizerFactory {
             Box::new(particles::ParticleCosmosVisualizer::new()),
             Box::new(matrix_rain::MatrixRainVisualizer::new()),
             Box::new(fire_storm::FireStormVisualizer::new()),
-            Box::new(hollow_knight::HollowKnightVisualizer::new()),
-            Box::new(city_of_tears::CityOfTearsVisualizer::new()),
-            Box::new(silksong::SilksongVisualizer::new()),
+            Box::new(abyss::AbyssVisualizer::new()),
+            Box::new(rainy_city::RainyCityVisualizer::new()),
+            Box::new(silk_thread::SilkThreadVisualizer::new()),
             Box::new(oscilloscope::OscilloscopeVisualizer::new()),
             Box::new(radial_bars::RadialBarsVisualizer::new()),
             Box::new(frequency_rings::FrequencyRingsVisualizer::new()),

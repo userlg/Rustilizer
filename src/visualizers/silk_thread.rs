@@ -13,19 +13,19 @@ struct SilkParticle {
     max_life: f32,
 }
 
-pub struct SilksongVisualizer {
+pub struct SilkThreadVisualizer {
     needle_sway: f32,
     thread_phase: f32,
     particles: Vec<SilkParticle>,
 }
 
-impl Default for SilksongVisualizer {
+impl Default for SilkThreadVisualizer {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl SilksongVisualizer {
+impl SilkThreadVisualizer {
     pub fn new() -> Self {
         Self {
             needle_sway: 0.0,
@@ -35,17 +35,17 @@ impl SilksongVisualizer {
     }
 }
 
-impl Visualizer for SilksongVisualizer {
+impl Visualizer for SilkThreadVisualizer {
     fn id(&self) -> &'static str {
-        "silksong"
+        "silk_thread"
     }
 
     fn name(&self) -> &'static str {
-        "Silksong (Thread & Needle)"
+        "Silk Thread (Needle & Strings)"
     }
 
     fn description(&self) -> &'static str {
-        "Hornet needle pendulum, vibrating resonance silk strings, and golden silk spores."
+        "Needle pendulum, vibrating resonance silk strings, and golden silk spores."
     }
 
     fn reset(&mut self) {
@@ -111,7 +111,7 @@ impl Visualizer for SilksongVisualizer {
             }
         }
 
-        // 2. Central Hornet Needle (Pendulum Swaying with Audio)
+        // 2. Central needle (Pendulum Swaying with Audio)
         let needle_len = rect.height() * 0.38 * (0.9 + audio.bass * 0.25);
         let angle = (self.needle_sway).sin() * (0.2 + audio.bass * 0.35);
 

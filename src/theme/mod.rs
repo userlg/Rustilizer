@@ -160,12 +160,12 @@ impl ThemeManager {
                 ],
             },
             ColorTheme {
-                id: "hollow_knight",
-                name: "Hollow Knight Abyss",
-                primary: Color32::from_rgb(76, 201, 240), // Soul Blue
-                secondary: Color32::from_rgb(224, 242, 254), // Pale Mask White
+                id: "abyss",
+                name: "Deep Abyss",
+                primary: Color32::from_rgb(76, 201, 240), // Light Blue
+                secondary: Color32::from_rgb(224, 242, 254), // Pale White
                 accent: Color32::from_rgb(30, 58, 138),   // Deep Abyss
-                background: Color32::from_rgb(8, 10, 18), // Ancient Basin
+                background: Color32::from_rgb(8, 10, 18), // Near Black
                 surface: Color32::from_rgba_premultiplied(18, 24, 40, 210),
                 glow: Color32::from_rgba_premultiplied(76, 201, 240, 130),
                 text: Color32::from_rgb(240, 248, 255),
@@ -177,10 +177,10 @@ impl ThemeManager {
                 ],
             },
             ColorTheme {
-                id: "silksong",
-                name: "Silksong Scarlet",
+                id: "silk_thread",
+                name: "Scarlet Silk",
                 primary: Color32::from_rgb(230, 57, 70), // Silk Scarlet
-                secondary: Color32::from_rgb(244, 162, 97), // Hornet Amber
+                secondary: Color32::from_rgb(244, 162, 97), // Amber
                 accent: Color32::from_rgb(100, 20, 30),  // Ash Burgundy
                 background: Color32::from_rgb(22, 10, 12),
                 surface: Color32::from_rgba_premultiplied(45, 20, 25, 210),
@@ -193,8 +193,8 @@ impl ThemeManager {
                 ],
             },
             ColorTheme {
-                id: "city_of_tears",
-                name: "City of Tears Dusk",
+                id: "rainy_city",
+                name: "Rainy Dusk",
                 primary: Color32::from_rgb(42, 157, 143), // Rain Teal
                 secondary: Color32::from_rgb(224, 251, 252), // Droplet Shimmer
                 accent: Color32::from_rgb(38, 70, 83),    // Gothic Slate

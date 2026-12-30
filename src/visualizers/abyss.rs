@@ -14,19 +14,19 @@ struct Spore {
     size: f32,
 }
 
-pub struct HollowKnightVisualizer {
+pub struct AbyssVisualizer {
     rune_rot: f32,
     tendril_phase: f32,
     spores: Vec<Spore>,
 }
 
-impl Default for HollowKnightVisualizer {
+impl Default for AbyssVisualizer {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl HollowKnightVisualizer {
+impl AbyssVisualizer {
     pub fn new() -> Self {
         Self {
             rune_rot: 0.0,
@@ -36,17 +36,17 @@ impl HollowKnightVisualizer {
     }
 }
 
-impl Visualizer for HollowKnightVisualizer {
+impl Visualizer for AbyssVisualizer {
     fn id(&self) -> &'static str {
-        "hollow_knight"
+        "abyss"
     }
 
     fn name(&self) -> &'static str {
-        "Hollow Knight (Abyss Void)"
+        "Abyss (Runes & Tendrils)"
     }
 
     fn description(&self) -> &'static str {
-        "Void tendrils, rotating runic abyss circle, SOUL vessel, and floating dream essence spores."
+        "Swaying tendrils, a rotating rune circle, a glowing orb, and floating spores."
     }
 
     fn reset(&mut self) {
@@ -115,17 +115,17 @@ impl Visualizer for HollowKnightVisualizer {
             painter.line_segment([p1, p2], Stroke::new(1.5_f32, theme.secondary));
         }
 
-        // 2. Center SOUL Vessel Orb (glowing cyan soul liquid)
-        let soul_level = (0.3f32 + audio.volume * 0.7f32).clamp(0.0f32, 1.0f32);
-        let vessel_r = rect.height() * 0.12;
-        painter.circle_filled(center, vessel_r, with_alpha(theme.surface, 180));
-        painter.circle_stroke(center, vessel_r, Stroke::new(2.5_f32, Color32::WHITE));
+        // 2. Center orb, filled by the volume
+        let fill_level = (0.3f32 + audio.volume * 0.7f32).clamp(0.0f32, 1.0f32);
+        let orb_r = rect.height() * 0.12;
+        painter.circle_filled(center, orb_r, with_alpha(theme.surface, 180));
+        painter.circle_stroke(center, orb_r, Stroke::new(2.5_f32, Color32::WHITE));
 
-        // Liquid fill level inside vessel
-        let soul_color = with_alpha(theme.secondary, (150.0 + soul_level * 105.0) as u8);
-        painter.circle_filled(center, vessel_r * soul_level * 0.85, soul_color);
+        // Fill level inside the orb
+        let fill_color = with_alpha(theme.secondary, (150.0 + fill_level * 105.0) as u8);
+        painter.circle_filled(center, orb_r * fill_level * 0.85, fill_color);
 
-        // 3. Void Tendrils (Rising from the bottom)
+        // 3. Tendrils (Rising from the bottom)
         let num_tendrils = 12;
         for i in 0..num_tendrils {
             let t = i as f32 / (num_tendrils - 1) as f32;
@@ -152,7 +152,7 @@ impl Visualizer for HollowKnightVisualizer {
             }
         }
 
-        // 4. Floating Dream Essence Spores
+        // 4. Floating spores
         for spore in &self.spores {
             let sx = rect.left() + spore.pos.x * rect.width();
             let sy = rect.top() + spore.pos.y * rect.height();

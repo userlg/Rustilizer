@@ -1,4 +1,5 @@
 use rustilizer::config::AppConfig;
+use rustilizer::{ThemeManager, VisualizerFactory};
 use std::fs;
 use std::path::PathBuf;
 
@@ -142,4 +143,29 @@ fn test_validated_replaces_values_json_cannot_hold() {
 
     assert_eq!(cfg.gain, AppConfig::default().gain);
     assert_eq!(cfg.bar_smoothing, AppConfig::default().bar_smoothing);
+}
+
+#[test]
+fn test_renamed_styles_and_palettes_load_from_old_preferences() {
+    for (old, new) in [
+        ("hollow_knight", "abyss"),
+        ("city_of_tears", "rainy_city"),
+        ("silksong", "silk_thread"),
+    ] {
+        let path = temp_config_path(&format!("renamed_{old}"));
+        let saved = AppConfig {
+            theme: old.to_string(),
+            visualizer_style: old.to_string(),
+            ..Default::default()
+        };
+        saved.save_to(&path).expect("Save failed");
+
+        let (config, message) = AppConfig::load_from(&path);
+        assert!(message.is_none());
+        assert_eq!(
+            VisualizerFactory::new(&config.visualizer_style).current_id(),
+            new
+        );
+        assert_eq!(ThemeManager::new(&config.theme).current_id(), new);
+    }
 }

@@ -60,7 +60,7 @@ cargo run --release
 Other commands:
 
 ```bash
-cargo test            # 70 tests, no audio device or window needed
+cargo test            # 71 tests, no audio device or window needed
 cargo build --release # target/release/rustilizer.exe, icon included
 ```
 
@@ -90,9 +90,9 @@ All 17 styles. Each frame was saved by the app's own visualizers and renderer wh
     <td align="center" width="33%"><img src="assets/screenshots/audio_waves.png" alt="Audio Bezier Waves"><br><b>Audio Bezier Waves</b><br><sub>Aurora Borealis</sub></td>
   </tr>
   <tr>
-    <td align="center" width="33%"><img src="assets/screenshots/hollow_knight.png" alt="Hollow Knight"><br><b>Hollow Knight</b><br><sub>Hollow Knight Abyss</sub></td>
-    <td align="center" width="33%"><img src="assets/screenshots/city_of_tears.png" alt="City of Tears"><br><b>City of Tears</b><br><sub>City of Tears Dusk</sub></td>
-    <td align="center" width="33%"><img src="assets/screenshots/silksong.png" alt="Silksong"><br><b>Silksong</b><br><sub>Silksong Scarlet</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/abyss.png" alt="Abyss"><br><b>Abyss</b><br><sub>Deep Abyss</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/rainy_city.png" alt="Rainy City"><br><b>Rainy City</b><br><sub>Rainy Dusk</sub></td>
+    <td align="center" width="33%"><img src="assets/screenshots/silk_thread.png" alt="Silk Thread"><br><b>Silk Thread</b><br><sub>Scarlet Silk</sub></td>
   </tr>
   <tr>
     <td align="center" width="33%"><img src="assets/screenshots/particles.png" alt="Particle Cosmos"><br><b>Particle Cosmos</b><br><sub>Spectre Ultraviolet</sub></td>
@@ -112,9 +112,9 @@ All 17 styles. Each frame was saved by the app's own visualizers and renderer wh
 | **Particle Cosmos** | Particles pulled by gravity and pushed out by each kick drum. |
 | **Matrix Cyber Rain** | Green phosphor glyphs; each column falls faster when its frequency band is loud. |
 | **Fire Storm** | Flame columns, strongest in the center, with drifting sparks. |
-| **Hollow Knight** | Swaying void tendrils, a rotating rune circle and a sloshing soul vessel. |
-| **City of Tears** | A gothic skyline in the rain, with ripples on the floor. |
-| **Silksong** | A needle pendulum swinging with the bass over vibrating silk strings. |
+| **Abyss** | Swaying tendrils, a rotating rune circle and an orb that fills with the volume. |
+| **Rainy City** | A gothic skyline in the rain, with ripples on the floor. |
+| **Silk Thread** | A needle pendulum swinging with the bass over vibrating silk strings. |
 | **Oscilloscope** | Lissajous figures drawn from the signal. |
 | **Radial Bars** | Segmented rays around a pulsing core. |
 | **Frequency Rings** | Rings that ripple out on each beat. |
@@ -128,7 +128,7 @@ Each style implements one `Visualizer` trait, so a new one is a single file plus
 
 Every style can use any palette. Switch with `Ctrl + T`.
 
-<img src="assets/readme/palettes.png" alt="The 15 color palettes as gradients: Cyberpunk Neon, Modern Indigo, Synthwave 80s, Aurora Borealis, Spectre Ultraviolet, Fire and Ember, Ocean Depths, Sunset Glow, Aesthetic Pastel, Hollow Knight Abyss, Silksong Scarlet, City of Tears Dusk, Matrix Retro, Kintsugi Obsidian and Botanical Noir" width="100%">
+<img src="assets/readme/palettes.png" alt="The 15 color palettes as gradients: Cyberpunk Neon, Modern Indigo, Synthwave 80s, Aurora Borealis, Spectre Ultraviolet, Fire and Ember, Ocean Depths, Sunset Glow, Aesthetic Pastel, Deep Abyss, Scarlet Silk, Rainy Dusk, Matrix Retro, Kintsugi Obsidian and Botanical Noir" width="100%">
 
 ## Controls
 

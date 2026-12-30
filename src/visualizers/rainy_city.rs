@@ -19,18 +19,18 @@ struct Ripple {
     max_life: f32,
 }
 
-pub struct CityOfTearsVisualizer {
+pub struct RainyCityVisualizer {
     raindrops: Vec<RainDrop>,
     ripples: Vec<Ripple>,
 }
 
-impl Default for CityOfTearsVisualizer {
+impl Default for RainyCityVisualizer {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl CityOfTearsVisualizer {
+impl RainyCityVisualizer {
     pub fn new() -> Self {
         let mut rng = rand::thread_rng();
         let raindrops = (0..120)
@@ -48,17 +48,17 @@ impl CityOfTearsVisualizer {
     }
 }
 
-impl Visualizer for CityOfTearsVisualizer {
+impl Visualizer for RainyCityVisualizer {
     fn id(&self) -> &'static str {
-        "city_of_tears"
+        "rainy_city"
     }
 
     fn name(&self) -> &'static str {
-        "City of Tears (Rain & Spires)"
+        "Rainy City (Rain & Spires)"
     }
 
     fn description(&self) -> &'static str {
-        "Gothic cathedral spires, audio-reactive falling rain, water floor ripples, and memorial fountain streams."
+        "Gothic cathedral spires, audio-reactive falling rain, water floor ripples, and fountain streams."
     }
 
     fn reset(&mut self) {

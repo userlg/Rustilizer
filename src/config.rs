@@ -40,6 +40,17 @@ impl Default for AppConfig {
     }
 }
 
+/// Three styles and their palettes were renamed. Preferences saved under the old ids
+/// keep working.
+fn current_id(id: String) -> String {
+    match id.as_str() {
+        "hollow_knight" => "abyss".to_string(),
+        "city_of_tears" => "rainy_city".to_string(),
+        "silksong" => "silk_thread".to_string(),
+        _ => id,
+    }
+}
+
 impl AppConfig {
     pub fn config_path() -> PathBuf {
         if let Some(proj_dirs) = directories::ProjectDirs::from("com", "Rustilizer", "Rustilizer") {
@@ -85,6 +96,8 @@ impl AppConfig {
     pub fn validated(mut self) -> Self {
         let defaults = Self::default();
 
+        self.theme = current_id(self.theme);
+        self.visualizer_style = current_id(self.visualizer_style);
         if !FFT_SIZES.contains(&self.fft_size) {
             self.fft_size = defaults.fft_size;
         }
