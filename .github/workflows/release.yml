@@ -1,0 +1,53 @@
+name: Release
+
+# Builds the portable ZIP for a version tag and leaves the release as a draft.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches Cargo.toml
+        run: |
+          $version = (cargo metadata --locked --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          if ("v$version" -ne $env:TAG) { throw "Tag $env:TAG does not match version $version" }
+
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+
+      - name: Package
+        run: |
+          New-Item -ItemType Directory dist/Rustilizer | Out-Null
+          python scripts/third_party_licenses.py dist/Rustilizer/THIRD_PARTY_LICENSES.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Copy-Item target/release/rustilizer.exe dist/Rustilizer/Rustilizer.exe
+          Copy-Item LICENSE dist/Rustilizer/LICENSE.txt
+          $zip = "Rustilizer-$env:TAG-windows-x64.zip"
+          Compress-Archive dist/Rustilizer "dist/$zip"
+          $hash = (Get-FileHash "dist/$zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $zip" | Out-File "dist/$zip.sha256" -Encoding ascii
+
+      - uses: actions/attest@v4
+        with:
+          subject-path: dist/*.zip
+
+      - name: Create the draft release
+        run: |
+          $files = (Get-ChildItem dist -File).FullName
+          gh release create $env:TAG $files --draft --verify-tag --title $env:TAG --notes-file docs/release-notes.md
