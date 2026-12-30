@@ -171,7 +171,3 @@ Sin verificar: requiere música real y uso de la ventana.
 - **Silencio:** los visualizadores se quedan quietos, como ya hace el trabajo pendiente.
 - **Frecuencia de muestreo:** se elimina el selector. La real es la del dispositivo.
 - **Sin cambios en** `egui`, `cpal`, las capas o el trait `Visualizer`. Sin shaders ni optimización de dibujado sin medir antes.
-
-## Otra copia del proyecto
-
-Existe otra copia en `C:\Users\Kike\Desktop\Rustilizer`, y es la que tiene indexada `codebase-memory-mcp`. No la revisé. Este plan se aplica solo a `D:\Projects\RUST\Rustilizer`.
